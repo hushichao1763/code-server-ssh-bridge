@@ -1,0 +1,270 @@
+{
+  "name": "codeserver-ssh-bridge",
+  "displayName": "Code-Server SSH Bridge",
+  "description": "Remote-SSH style host management, recent folders, offline bundled remote agent, and programmable API for code-server.",
+  "version": "0.2.0",
+  "publisher": "hslab",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "ssh",
+    "sftp",
+    "code-server",
+    "remote",
+    "bridge",
+    "vscode-server"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onStartupFinished",
+    "onView:sshBridge.hosts",
+    "onFileSystem:ssh-remote"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "sshBridge.connect",
+        "title": "Connect",
+        "category": "SSH Bridge"
+      },
+      {
+        "command": "sshBridge.disconnect",
+        "title": "Disconnect",
+        "category": "SSH Bridge"
+      },
+      {
+        "command": "sshBridge.addHost",
+        "title": "Add Host...",
+        "category": "SSH Bridge",
+        "icon": "$(add)"
+      },
+      {
+        "command": "sshBridge.editHost",
+        "title": "Edit Host...",
+        "category": "SSH Bridge"
+      },
+      {
+        "command": "sshBridge.removeHost",
+        "title": "Remove Host",
+        "category": "SSH Bridge"
+      },
+      {
+        "command": "sshBridge.addFolder",
+        "title": "Add Remote Folder...",
+        "category": "SSH Bridge",
+        "icon": "$(folder-add)"
+      },
+      {
+        "command": "sshBridge.openRecentFolder",
+        "title": "Open Recent Remote Folder",
+        "category": "SSH Bridge"
+      },
+      {
+        "command": "sshBridge.clearHistory",
+        "title": "Clear Folder History",
+        "category": "SSH Bridge"
+      },
+      {
+        "command": "sshBridge.openTerminal",
+        "title": "Open Remote Terminal",
+        "category": "SSH Bridge",
+        "icon": "$(terminal)"
+      },
+      {
+        "command": "sshBridge.openTerminalHere",
+        "title": "Open in Remote SSH Terminal",
+        "category": "SSH Bridge"
+      },
+      {
+        "command": "sshBridge.openRemoteFolder",
+        "title": "Open Remote Folder (Add to Workspace)",
+        "category": "SSH Bridge"
+      },
+      {
+        "command": "sshBridge.openRemoteFolderNewWindow",
+        "title": "Open Remote Folder in New Window",
+        "category": "SSH Bridge"
+      },
+      {
+        "command": "sshBridge.runCommand",
+        "title": "Run Command on Remote Host",
+        "category": "SSH Bridge",
+        "icon": "$(terminal)"
+      },
+      {
+        "command": "sshBridge.runCommandHere",
+        "title": "Run Command in Remote Directory",
+        "category": "SSH Bridge"
+      },
+      {
+        "command": "sshBridge.probeEnvironment",
+        "title": "Inspect Remote Environment (Offline Agent)",
+        "category": "SSH Bridge"
+      },
+      {
+        "command": "sshBridge.refresh",
+        "title": "Refresh Hosts",
+        "category": "SSH Bridge",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "sshBridge.showApiDocs",
+        "title": "Show API Docs",
+        "category": "SSH Bridge"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "ssh-bridge",
+          "title": "SSH Bridge",
+          "icon": "$(remote)"
+        }
+      ]
+    },
+    "views": {
+      "ssh-bridge": [
+        {
+          "id": "sshBridge.hosts",
+          "name": "Remote Explorer"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "sshBridge.addHost",
+          "when": "view == sshBridge.hosts",
+          "group": "navigation@1"
+        },
+        {
+          "command": "sshBridge.refresh",
+          "when": "view == sshBridge.hosts",
+          "group": "navigation@2"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "sshBridge.connect",
+          "when": "view == sshBridge.hosts && viewItem == sshBridge.host",
+          "group": "inline@1"
+        },
+        {
+          "command": "sshBridge.openTerminal",
+          "when": "view == sshBridge.hosts && viewItem == sshBridge.host",
+          "group": "navigation@1"
+        },
+        {
+          "command": "sshBridge.addFolder",
+          "when": "view == sshBridge.hosts && viewItem == sshBridge.host",
+          "group": "navigation@2"
+        },
+        {
+          "command": "sshBridge.editHost",
+          "when": "view == sshBridge.hosts && viewItem == sshBridge.host",
+          "group": "navigation@3"
+        },
+        {
+          "command": "sshBridge.removeHost",
+          "when": "view == sshBridge.hosts && viewItem == sshBridge.host",
+          "group": "navigation@4"
+        },
+        {
+          "command": "sshBridge.disconnect",
+          "when": "view == sshBridge.hosts && viewItem == sshBridge.host",
+          "group": "navigation@5"
+        },
+        {
+          "command": "sshBridge.clearHistory",
+          "when": "view == sshBridge.hosts && viewItem == sshBridge.host",
+          "group": "navigation@6"
+        },
+        {
+          "command": "sshBridge.openRemoteFolderNewWindow",
+          "when": "view == sshBridge.hosts && viewItem == sshBridge.recentFolder",
+          "group": "navigation@1"
+        },
+        {
+          "command": "sshBridge.clearHistory",
+          "when": "view == sshBridge.hosts && viewItem == sshBridge.recentFolder",
+          "group": "navigation@2"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "sshBridge.openTerminalHere",
+          "when": "resourceScheme == ssh-remote",
+          "group": "navigation@10"
+        },
+        {
+          "command": "sshBridge.runCommandHere",
+          "when": "resourceScheme == ssh-remote",
+          "group": "navigation@11"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "SSH Bridge",
+      "properties": {
+        "sshBridge.connections": {
+          "type": "array",
+          "default": [],
+          "description": "Saved SSH hosts (persisted in user settings.json).",
+          "items": {
+            "type": "object",
+            "required": ["name", "host", "username"],
+            "properties": {
+              "name": { "type": "string", "description": "Unique display name / URI authority." },
+              "host": { "type": "string", "description": "Hostname or IP address." },
+              "port": { "type": "number", "default": 22 },
+              "username": { "type": "string" },
+              "password": { "type": "string", "description": "Password auth (stored in settings; prefer privateKeyPath in production)." },
+              "privateKeyPath": { "type": "string", "description": "Path to OpenSSH private key on the code-server host." },
+              "passphrase": { "type": "string" },
+              "readyTimeout": { "type": "number", "default": 20000 }
+            }
+          }
+        },
+        "sshBridge.agent.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Install and run the bundled remote agent over SFTP on first connect (no remote internet access)."
+        },
+        "sshBridge.agent.installDir": {
+          "type": "string",
+          "default": "~/.vscode-server/bridge",
+          "description": "Remote directory for the bundled agent, mirroring Remote-SSH's ~/.vscode-server layout."
+        },
+        "sshBridge.defaultShell": {
+          "type": "string",
+          "default": "",
+          "description": "Optional startup command typed into the remote interactive shell."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "node build.mjs",
+    "watch": "node build.mjs --watch",
+    "package": "node build.mjs && vsce package --no-dependencies --allow-missing-repository --out ../dist/hslab.codeserver-ssh-bridge-0.2.0.vsix"
+  },
+  "dependencies": {
+    "ssh2": "^1.16.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/ssh2": "^1.15.0",
+    "@types/vscode": "^1.90.0",
+    "@vscode/vsce": "^3.6.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.8.0"
+  }
+}

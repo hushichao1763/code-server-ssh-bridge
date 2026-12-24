@@ -1,0 +1,28 @@
+{
+  "name": "ssh-bridge-api-demo",
+  "displayName": "SSH Bridge API Demo",
+  "description": "Minimal consumer demonstrating how another extension calls the remote host environment via Code-Server SSH Bridge.",
+  "version": "0.1.0",
+  "publisher": "hslab",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": ["Other"],
+  "extensionDependencies": ["hslab.codeserver-ssh-bridge"],
+  "main": "./dist/extension.js",
+  "activationEvents": ["onCommand:sshBridgeDemo.callRemoteEnv"],
+  "contributes": {
+    "commands": [
+      {
+        "command": "sshBridgeDemo.callRemoteEnv",
+        "title": "SSH Bridge Demo: Call Remote Environment",
+        "category": "SSH Bridge Demo"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "package": "node build.mjs && node ../../node_modules/@vscode/vsce/vsce package --no-dependencies --allow-missing-repository --out ../../../dist/hslab.ssh-bridge-api-demo-0.1.0.vsix"
+  }
+}

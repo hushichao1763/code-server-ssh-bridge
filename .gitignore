@@ -1,0 +1,8 @@
+node_modules/
+extension/node_modules/
+extension/dist/*.map
+extension/examples/api-consumer/dist/
+.workbuddy/
+*.log
+__pycache__/
+*.pyc
