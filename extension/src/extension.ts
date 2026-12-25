@@ -1,3 +1,4 @@
+import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { RemoteAgent, AgentInstallInfo, AgentProbe } from './agent';
 import { SshConnection, SshConnectionManager } from './connection';
@@ -34,7 +35,7 @@ function hostNameOf(arg: unknown): string | undefined {
   }
   if (arg && typeof arg === 'object') {
     const maybe = arg as { connection?: SshConnection; remotePath?: string };
-    if (maybe.connection instanceof SshConnection) {
+    if (maybe.connection?.config?.name) {
       return maybe.connection.config.name;
     }
   }
@@ -144,6 +145,17 @@ await api.openRemoteFolder('local-vm', '/home/user/project');</pre>
 
 export function activate(context: vscode.ExtensionContext): SshBridgeApi {
   initI18n(context.extensionPath);
+  const syncLanguageContext = (): void => {
+    void vscode.commands.executeCommand('setContext', 'sshBridge.zh', isChinese());
+  };
+  syncLanguageContext();
+  context.subscriptions.push(
+    vscode.workspace.onDidChangeConfiguration((event) => {
+      if (event.affectsConfiguration('sshBridge.language')) {
+        syncLanguageContext();
+      }
+    }),
+  );
   const output = vscode.window.createOutputChannel(t('SSH Bridge'));
   context.subscriptions.push(output);
 
@@ -319,17 +331,20 @@ export function activate(context: vscode.ExtensionContext): SshBridgeApi {
     void vscode.window.showErrorMessage(`${t('SSH Bridge')}: ${msg}`);
   };
 
+  const connectHandler = async (item?: HostItem): Promise<void> => {
+    try {
+      const conn = item instanceof HostItem ? item.connection : await pickConnection(manager);
+      await conn.connect();
+      output.appendLine(`[connect] ${conn.config.name} -> ${conn.config.username}@${conn.config.host}:${conn.config.port ?? 22}`);
+      treeProvider.refresh();
+    } catch (err) {
+      logError('connect', err);
+    }
+  };
+
   context.subscriptions.push(
-    vscode.commands.registerCommand('sshBridge.connect', async (item?: HostItem) => {
-      try {
-        const conn = item instanceof HostItem ? item.connection : await pickConnection(manager);
-        await conn.connect();
-        output.appendLine(`[connect] ${conn.config.name} -> ${conn.config.username}@${conn.config.host}:${conn.config.port ?? 22}`);
-        treeProvider.refresh();
-      } catch (err) {
-        logError('connect', err);
-      }
-    }),
+    vscode.commands.registerCommand('sshBridge.connect', connectHandler),
+    vscode.commands.registerCommand('sshBridge.connectZh', connectHandler),
 
     vscode.commands.registerCommand('sshBridge.disconnect', async (item?: HostItem) => {
       const conn = item instanceof HostItem ? item.connection : await pickConnection(manager);
@@ -388,11 +403,51 @@ export function activate(context: vscode.ExtensionContext): SshBridgeApi {
         const name = hostNameOf(item) ?? (await pickConnection(manager)).config.name;
         const configs = configuredConnections();
         if (!configs.some((c) => c.name === name)) return;
+        const confirm = await vscode.window.showWarningMessage(
+          t("Remove host '{0}' and its folder history?", name),
+          { modal: true },
+          t('Remove'),
+        );
+        if (confirm !== t('Remove')) return;
+        agents.get(name)?.dispose();
+        agents.delete(name);
+        for (const mount of sshfs.listMounts().filter((m) => m.hostName === name)) {
+          await sshfs.unmount(mount.mountPoint).catch((err: unknown) => {
+            output.appendLine(`[removeHost] unmount ${mount.mountPoint}: ${err instanceof Error ? err.message : String(err)}`);
+          });
+        }
         await saveConnections(configs.filter((c) => c.name !== name));
         await history.clear(name);
         treeProvider.refresh();
+        void vscode.window.showInformationMessage(t('SSH Bridge: removed {0}', name));
       } catch (err) {
         logError('removeHost', err);
+      }
+    }),
+
+    vscode.commands.registerCommand('sshBridge.removeRecentFolder', async (item?: RecentFolderItem) => {
+      try {
+        const explicit = hostNameOf(item);
+        if (explicit && item && typeof item === 'object' && 'remotePath' in item && typeof item.remotePath === 'string') {
+          await history.remove(explicit, item.remotePath);
+          output.appendLine(`[history] removed ${explicit}:${item.remotePath}`);
+          return;
+        }
+        const conn = await pickConnection(manager);
+        const folders = history.get(conn.config.name);
+        if (folders.length === 0) {
+          void vscode.window.showInformationMessage(t('No recent folder recorded'));
+          return;
+        }
+        const picked = await vscode.window.showQuickPick(
+          folders.map((p) => ({ label: path.posix.basename(p) || p, description: p, remotePath: p })),
+          { placeHolder: t('Select a recent folder to remove'), ignoreFocusOut: true },
+        );
+        if (!picked) return;
+        await history.remove(conn.config.name, picked.remotePath);
+        output.appendLine(`[history] removed ${conn.config.name}:${picked.remotePath}`);
+      } catch (err) {
+        logError('removeRecentFolder', err);
       }
     }),
 
@@ -571,6 +626,19 @@ export function activate(context: vscode.ExtensionContext): SshBridgeApi {
         {},
       );
       panel.webview.html = apiDocsHtml();
+    }),
+
+    vscode.commands.registerCommand('sshBridge.openSettings', async () => {
+      try {
+        const commands = await vscode.commands.getCommands(true);
+        if (commands.includes('workbench.action.openSettingsJson')) {
+          await vscode.commands.executeCommand('workbench.action.openSettingsJson');
+        } else {
+          await vscode.commands.executeCommand('workbench.action.openSettings');
+        }
+      } catch (err) {
+        logError('openSettings', err);
+      }
     }),
 
     vscode.workspace.onDidChangeWorkspaceFolders((event) => {

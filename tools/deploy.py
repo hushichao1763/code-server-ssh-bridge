@@ -10,7 +10,7 @@ from pathlib import Path
 from vm import run, connect, HOST, USER, PASSWORD
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION = "0.3.0"
+VERSION = "0.3.1"
 LOCAL_VSIX = ROOT / "dist" / f"hslab.codeserver-ssh-bridge-{VERSION}.vsix"
 REMOTE_VSIX = f"/tmp/hslab.codeserver-ssh-bridge-{VERSION}.vsix"
 SETTINGS = f"/home/{USER}/.local/share/code-server/User/settings.json"

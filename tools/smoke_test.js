@@ -1,9 +1,9 @@
 /**
- * Runtime smoke test for Code-Server SSH Bridge v0.3.0 on the code-server host.
+ * Runtime smoke test for Code-Server SSH Bridge v0.3.1 on the code-server host.
  * Injects a `vscode` API stub, activates the installed extension, and verifies:
  * offline agent, terminal auto-takeover, offline SSHFS file:// workspace,
  * live QuickPick folder browser, tree cache prewarming, Chinese localization,
- * SFTP/PTY and cross-extension API.
+ * settings button, inline delete buttons, SFTP/PTY and cross-extension API.
  */
 const Module = require('node:module');
 const fs = require('node:fs');
@@ -11,7 +11,7 @@ const path = require('node:path');
 const os = require('node:os');
 const cp = require('node:child_process');
 
-const VERSION = '0.3.0';
+const VERSION = '0.3.1';
 const settingsPath = path.join(os.homedir(), '.local/share/code-server/User/settings.json');
 const settings = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
 fs.rmSync(path.join(os.homedir(), '.vscode-server/bridge', VERSION), { recursive: true, force: true });
@@ -130,11 +130,13 @@ const vscodeStub = {
     createQuickPick() { return makeQuickPick(); },
     registerTreeDataProvider() { return new Disposable(() => {}); },
     showInformationMessage() {}, showErrorMessage() {}, showQuickPick() {}, showInputBox() {},
+    showWarningMessage: async () => '移除',
     createWebviewPanel() { return { webview: {} }; },
   },
   commands: {
     registerCommand(id, fn) { registeredCommands.push(id); commandHandlers[id] = fn; return new Disposable(() => {}); },
     async executeCommand(id, ...args) { executedCommands.push([id, args]); },
+    async getCommands() { return ['workbench.action.openSettingsJson']; },
   },
   extensions: { getExtension: () => null },
 };
@@ -177,6 +179,24 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   assert(nlsPkg['command.addFolder'] === '添加远程文件夹...', 'Chinese package.nls loaded');
   assert(langBundle['Enter a remote path or select a folder below (updates as you type)'].includes('实时更新'), 'Chinese runtime bundle loaded');
   assert(fs.existsSync(path.join(extDir, 'bin/sshfs-linux-amd64')), 'bundled offline sshfs binary in VSIX');
+
+  console.log('=== UI title bar, inline delete buttons & Chinese Connect ===');
+  const pkg = JSON.parse(fs.readFileSync(path.join(extDir, 'package.json'), 'utf8'));
+  const menuItems = pkg.contributes.menus['view/item/context'];
+  const cmdOf = (id) => pkg.contributes.commands.find((c) => c.command === id);
+  assert(executedCommands.some(([id, args]) => id === 'setContext' && args[0] === 'sshBridge.zh' && args[1] === true), 'Chinese mode context sshBridge.zh set');
+  assert(pkg.contributes.menus['view/title'].some((m) => m.command === 'sshBridge.openSettings' && m.group === 'navigation@3'), 'settings button in view title');
+  assert(cmdOf('sshBridge.openSettings').icon === '$(gear)', 'settings button uses gear icon');
+  assert(menuItems.some((m) => m.command === 'sshBridge.removeHost' && m.group === 'inline@2'), 'remove host inline button');
+  assert(cmdOf('sshBridge.removeHost').icon === '$(trash)', 'remove host uses trash icon');
+  assert(menuItems.some((m) => m.command === 'sshBridge.removeRecentFolder' && m.group === 'inline@1'), 'remove recent folder inline button');
+  assert(cmdOf('sshBridge.removeRecentFolder').icon === '$(trash)', 'remove folder uses trash icon');
+  assert(menuItems.some((m) => m.command === 'sshBridge.connectZh' && m.group === 'inline@1' && m.when.includes('sshBridge.zh')), 'Chinese inline Connect button');
+  assert(cmdOf('sshBridge.connectZh').title === '%command.connectZh%' && nlsPkg['command.connectZh'] === '连接', 'Chinese Connect title is 连接');
+  assert(pkg.contributes.menus.commandPalette.some((m) => m.command === 'sshBridge.connectZh' && m.when === 'sshBridge.zh'), 'commandPalette switches to 连接 in Chinese mode');
+  assert(registeredCommands.includes('sshBridge.connectZh') && registeredCommands.includes('sshBridge.removeRecentFolder') && registeredCommands.includes('sshBridge.openSettings'), 'new commands registered');
+  await commandHandlers['sshBridge.openSettings']();
+  assert(executedCommands.some(([id]) => id === 'workbench.action.openSettingsJson'), 'settings button opens user settings.json');
 
   console.log('=== terminal auto-takeover ===');
   const takeoverDeadline = Date.now() + 15000;
@@ -262,6 +282,11 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   recent = api.getRecentFolders('local-vm');
   assert(recent.length === 2 && recent[0] === '/tmp', 'recent folders dedup');
   assert(memento['sshBridge.recentFolders'] && memento['sshBridge.recentFolders']['local-vm'], 'history stored in globalState');
+  await commandHandlers['sshBridge.removeRecentFolder']({
+    connection: { config: { name: 'local-vm' } },
+    remotePath: '/tmp',
+  });
+  assert(api.getRecentFolders('local-vm').join(',') === '/home/user', 'inline delete removes single recent folder');
   await commandHandlers['sshBridge.openRecentFolder']('local-vm', '/home/user');
   assert(workspaceFolders.some((f) => f.uri.scheme === 'file' && f.uri.path.includes('/mounts/local-vm/')), 'single click loads remote folder as local file:// workspace via SSHFS');
 
@@ -295,12 +320,28 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await p.writeFile(api.buildUri('local-vm', '/tmp/ssb-smoke/vfs.txt'), Buffer.from('vfs-ok'), { create: true, overwrite: true });
   assert(Buffer.from(await p.readFile(api.buildUri('local-vm', '/tmp/ssb-smoke/vfs.txt'))).toString() === 'vfs-ok', 'fs.writeFile');
 
+  console.log('=== inline delete host ===');
+  const originalConnections = JSON.parse(JSON.stringify(settings['sshBridge.connections']));
+  settings['sshBridge.connections'] = [
+    ...originalConnections,
+    { name: 'temp-host', host: '127.0.0.1', port: 22, username: 'user', password: originalConnections[0].password },
+  ];
+  fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2));
+  await api.connect({ name: 'temp-host', host: '127.0.0.1', port: 22, username: 'user', password: originalConnections[0].password });
+  await api.recordRecentFolder('temp-host', '/tmp');
+  assert(api.listConnections().some((c) => c.name === 'temp-host' && c.connected), 'temporary host connected before removal');
+  await commandHandlers['sshBridge.removeHost']({ connection: { config: { name: 'temp-host' } } });
+  assert(!settings['sshBridge.connections'].some((c) => c.name === 'temp-host'), 'inline delete removes host from settings.json');
+  assert(!memento['sshBridge.recentFolders'] || !memento['sshBridge.recentFolders']['temp-host'], 'host removal clears its folder history');
+  settings['sshBridge.connections'] = originalConnections;
+  fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2));
+
   console.log('=== cleanup ===');
   await p.delete(api.buildUri('local-vm', '/tmp/ssb-smoke'), { recursive: true });
   fs.rmSync(zhDir, { recursive: true, force: true });
   await api.disconnect('local-vm');
   assert(api.listConnections()[0].connected === false, 'disconnect');
-  console.log('\nALL V0.3.0 SMOKE TESTS PASSED');
+  console.log('\nALL V0.3.1 SMOKE TESTS PASSED');
   process.exit(0);
 })().catch((err) => {
   console.error('SMOKE TEST FAILED:', err);

@@ -66,5 +66,9 @@
   "Offline sshfs is unavailable on this host (requires Linux x64 and FUSE).": "本机不支持离线 sshfs（需要 Linux x64 与 FUSE）。",
   "sshfs mount failed: {0}": "sshfs 挂载失败：{0}",
   "sshfs mount timed out for {0}: {1}": "sshfs 挂载超时 {0}：{1}",
-  "Terminal takeover failed: {0}": "终端接管失败：{0}"
+  "Terminal takeover failed: {0}": "终端接管失败：{0}",
+  "Remove host '{0}' and its folder history?": "确定移除主机“{0}”及其历史目录吗？",
+  "Remove": "移除",
+  "SSH Bridge: removed {0}": "SSH 桥接：已移除 {0}",
+  "Select a recent folder to remove": "选择要删除的历史目录"
 }

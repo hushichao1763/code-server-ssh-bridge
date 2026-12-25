@@ -18,13 +18,14 @@ Remote-SSH 风格的 code-server VSIX 插件：保存主机配置与历史目录
 
 code-server 官方 FAQ 明确：Remote Extensions（SSH / Containers / WSL）为闭源扩展，不能在 code-server 上运行。本插件在 code-server 主机通过 `ssh2` 直连目标服务器，复现 Remote-SSH 的主机管理、历史目录、一键加载与终端体验；同时内置远端 Agent 与 sshfs 二进制，**目标机与 code-server 主机均无需联网下载任何组件**。
 
-## v0.3.0 关键能力
+## v0.3.1 关键能力
 
 1. **终端自动接管**：激活即自动连接默认主机、打开远程 SSH PTY 并关闭本地终端；新打开的本地终端会被自动切回远程终端；打开远程目录时同步 `cd`。
 2. **离线 SSHFS 挂载**：内置 `sshfs` 二进制经 `SSH_ASKPASS` 完成密码/私钥认证，将远程目录挂载为 `file://` 工作区，彻底消除 `Python Environments` 等扩展的 `This extension doesn't support virtual workspaces` 提示。
 3. **实时目录浏览**：`Add Remote Folder...` 的输入框下方随输入实时列出远程目录，点击目录进入下一层，无需手敲路径。
 4. **后台文件树预热**：低优先级后台持续递归预热目录树；Explorer 点击未加载目录时前台优先全速加载，写操作自动失效缓存。
-5. **中文支持**：`package.nls.zh-cn.json` + `l10n/bundle.l10n.zh-cn.json`，命令、设置、树视图、输入框、提示与 API 文档全中文（英文环境自动回退英文）。
+5. **中文支持**：`package.nls.zh-cn.json` + `l10n/bundle.l10n.zh-cn.json`，命令、设置、树视图、输入框、提示与 API 文档全中文；`sshBridge.language=zh-cn` 时 `Connect` 显示为「连接」（英文环境自动回退英文）。
+6. **树视图管理按钮**：视图顶端 `⚙` 打开用户 `settings.json`；主机与历史目录行内垃圾桶按钮分别删除主机（含断开连接、卸载挂载、清理历史）与单条历史目录。
 
 ## 快速开始
 
@@ -33,7 +34,7 @@ cd extension
 npm install
 npm run compile
 npm run package
-code-server --install-extension ../dist/hslab.codeserver-ssh-bridge-0.3.0.vsix
+code-server --install-extension ../dist/hslab.codeserver-ssh-bridge-0.3.1.vsix
 ```
 
 详细配置与 API 见 [`extension/README.md`](extension/README.md)。

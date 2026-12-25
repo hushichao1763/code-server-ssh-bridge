@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 
 export const SCHEME = 'ssh-remote';
-export const EXTENSION_VERSION = '0.3.0';
+export const EXTENSION_VERSION = '0.3.1';
 
 export interface SshConnectionConfig {
   name: string;

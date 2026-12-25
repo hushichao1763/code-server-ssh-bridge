@@ -2,7 +2,7 @@
   "name": "codeserver-ssh-bridge",
   "displayName": "%extension.displayName%",
   "description": "%extension.description%",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "publisher": "hslab",
   "license": "MIT",
   "engines": {
@@ -37,6 +37,11 @@
         "category": "%category%"
       },
       {
+        "command": "sshBridge.connectZh",
+        "title": "%command.connectZh%",
+        "category": "%category.zh%"
+      },
+      {
         "command": "sshBridge.disconnect",
         "title": "%command.disconnect%",
         "category": "%category%"
@@ -55,7 +60,8 @@
       {
         "command": "sshBridge.removeHost",
         "title": "%command.removeHost%",
-        "category": "%category%"
+        "category": "%category%",
+        "icon": "$(trash)"
       },
       {
         "command": "sshBridge.addFolder",
@@ -67,6 +73,12 @@
         "command": "sshBridge.openRecentFolder",
         "title": "%command.openRecentFolder%",
         "category": "%category%"
+      },
+      {
+        "command": "sshBridge.removeRecentFolder",
+        "title": "%command.removeRecentFolder%",
+        "category": "%category%",
+        "icon": "$(trash)"
       },
       {
         "command": "sshBridge.clearHistory",
@@ -81,7 +93,7 @@
       },
       {
         "command": "sshBridge.takeoverTerminal",
-        "title": "Take Over Remote Terminal",
+        "title": "%command.takeoverTerminal%",
         "category": "%category%"
       },
       {
@@ -135,6 +147,12 @@
         "command": "sshBridge.showApiDocs",
         "title": "%command.showApiDocs%",
         "category": "%category%"
+      },
+      {
+        "command": "sshBridge.openSettings",
+        "title": "%command.openSettings%",
+        "category": "%category%",
+        "icon": "$(gear)"
       }
     ],
     "viewsContainers": {
@@ -155,6 +173,16 @@
       ]
     },
     "menus": {
+      "commandPalette": [
+        {
+          "command": "sshBridge.connect",
+          "when": "!sshBridge.zh"
+        },
+        {
+          "command": "sshBridge.connectZh",
+          "when": "sshBridge.zh"
+        }
+      ],
       "view/title": [
         {
           "command": "sshBridge.addHost",
@@ -165,12 +193,22 @@
           "command": "sshBridge.refresh",
           "when": "view == sshBridge.hosts",
           "group": "navigation@2"
+        },
+        {
+          "command": "sshBridge.openSettings",
+          "when": "view == sshBridge.hosts",
+          "group": "navigation@3"
         }
       ],
       "view/item/context": [
         {
           "command": "sshBridge.connect",
-          "when": "view == sshBridge.hosts && viewItem == sshBridge.host",
+          "when": "view == sshBridge.hosts && viewItem == sshBridge.host && !sshBridge.zh",
+          "group": "inline@1"
+        },
+        {
+          "command": "sshBridge.connectZh",
+          "when": "view == sshBridge.hosts && viewItem == sshBridge.host && sshBridge.zh",
           "group": "inline@1"
         },
         {
@@ -187,6 +225,11 @@
           "command": "sshBridge.editHost",
           "when": "view == sshBridge.hosts && viewItem == sshBridge.host",
           "group": "navigation@3"
+        },
+        {
+          "command": "sshBridge.removeHost",
+          "when": "view == sshBridge.hosts && viewItem == sshBridge.host",
+          "group": "inline@2"
         },
         {
           "command": "sshBridge.removeHost",
@@ -209,7 +252,12 @@
           "group": "navigation@1"
         },
         {
-          "command": "sshBridge.clearHistory",
+          "command": "sshBridge.removeRecentFolder",
+          "when": "view == sshBridge.hosts && viewItem == sshBridge.recentFolder",
+          "group": "inline@1"
+        },
+        {
+          "command": "sshBridge.removeRecentFolder",
           "when": "view == sshBridge.hosts && viewItem == sshBridge.recentFolder",
           "group": "navigation@2"
         }
@@ -308,7 +356,7 @@
         "sshBridge.treePrefetch.ttl": {
           "type": "number",
           "default": 90,
-          "description": "Directory cache TTL in seconds."
+          "description": "%config.treePrefetch.ttl%"
         }
       }
     }
@@ -316,7 +364,7 @@
   "scripts": {
     "compile": "node build.mjs",
     "watch": "node build.mjs --watch",
-    "package": "node build.mjs && vsce package --no-dependencies --allow-missing-repository --out ../dist/hslab.codeserver-ssh-bridge-0.3.0.vsix"
+    "package": "node build.mjs && vsce package --no-dependencies --allow-missing-repository --out ../dist/hslab.codeserver-ssh-bridge-0.3.1.vsix"
   },
   "dependencies": {
     "ssh2": "^1.16.0"

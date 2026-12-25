@@ -19,7 +19,7 @@ code-server 官方 FAQ 明确：Remote Extensions（SSH / Containers / WSL）为
 ## 安装
 
 ```bash
-code-server --install-extension hslab.codeserver-ssh-bridge-0.3.0.vsix
+code-server --install-extension hslab.codeserver-ssh-bridge-0.3.1.vsix
 ```
 
 要求 code-server 主机为 Linux x64 且具备 `/dev/fuse`（Ubuntu 22.04 已实测）。若无 FUSE 或架构非 x64，插件自动降级到 `ssh-remote://` 虚拟文件系统。
@@ -27,10 +27,11 @@ code-server --install-extension hslab.codeserver-ssh-bridge-0.3.0.vsix
 ## 使用
 
 1. 左侧活动栏 **SSH 桥接 → 远程资源管理器**；启动后自动连接 `sshBridge.defaultHost`（或首个主机）并接管终端，无需点击。
-2. `+` 或命令 `SSH Bridge: 添加主机...` 填写名称、IP、端口、用户名、密码/私钥，配置保存在 `settings.json`。
-3. 主机节点下显示历史目录，**单击直接挂载并加载**；`添加文件夹...` 的输入框下方随输入实时列出远程目录，单击子目录进入下一层。
-4. `打开远程终端` / `在远程主机执行命令` / `探测远程环境` 使用目标服务器本地命令行与工具链。
-5. `SSH Bridge: 卸载远程文件夹` 可卸载已挂载目录；`打开远程文件夹（虚拟文件系统）` 保留 `ssh-remote://` 模式供跨插件 API 使用。
+2. 视图顶端 `+` 添加主机，`⚙` 设置按钮直接打开用户 `settings.json` 编辑全部配置；命令 `SSH Bridge: 添加主机...` 填写名称、IP、端口、用户名、密码/私钥。
+3. 主机节点右侧的「连接」按钮（中文模式）或 `Connect`（英文模式）可直接连接；垃圾桶按钮删除主机（含确认、断开连接、卸载挂载与清理历史）。
+4. 主机节点下显示历史目录，**单击直接挂载并加载**，右侧垃圾桶按钮删除该条历史目录；`添加文件夹...` 的输入框下方随输入实时列出远程目录，单击子目录进入下一层。
+5. `打开远程终端` / `在远程主机执行命令` / `探测远程环境` 使用目标服务器本地命令行与工具链。
+6. `SSH Bridge: 卸载远程文件夹` 可卸载已挂载目录；`打开远程文件夹（虚拟文件系统）` 保留 `ssh-remote://` 模式供跨插件 API 使用。
 
 ## 设置
 
@@ -64,7 +65,7 @@ code-server --install-extension hslab.codeserver-ssh-bridge-0.3.0.vsix
 - 界面文案：`package.nls.json` / `package.nls.zh-cn.json`
 - 运行时消息：`l10n/bundle.l10n.zh-cn.json`
 - 插件运行时文案可通过 `sshBridge.language`（`auto` / `zh-cn` / `en`）独立设置，即使 code-server 界面为英文也可强制中文提示
-- 命令与设置项标题在 code-server 显示语言为 `zh-cn` 时自动切换中文（安装 `ms-ceintl.vscode-language-pack-zh-hans`，通过命令面板 `Configure Display Language` 选择）
+- `sshBridge.language=zh-cn` 时，主机行内按钮与命令面板中的 `Connect` 均显示为「连接」（通过 `sshBridge.zh` 上下文切换，不依赖 code-server 显示语言）；其余命令与设置项标题在 code-server 显示语言为 `zh-cn` 时自动切换中文（安装 `ms-ceintl.vscode-language-pack-zh-hans`，通过命令面板 `Configure Display Language` 选择）
 
 英文环境自动回退英文文案。
 

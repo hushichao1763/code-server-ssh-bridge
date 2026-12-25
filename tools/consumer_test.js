@@ -1,10 +1,10 @@
-/** Verifies cross-extension API invocation on the code-server host (v0.3.0). */
+/** Verifies cross-extension API invocation on the code-server host (v0.3.1). */
 const Module = require('node:module');
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 
-const VERSION = '0.3.0';
+const VERSION = '0.3.1';
 const settings = JSON.parse(fs.readFileSync(path.join(os.homedir(), '.local/share/code-server/User/settings.json'), 'utf8'));
 class EventEmitter { constructor() { this.l = []; this.event = (fn) => { this.l.push(fn); return { dispose() {} }; }; } fire(d) { this.l.forEach((f) => f(d)); } dispose() {} }
 class Disposable { constructor(fn) { this._fn = fn; } dispose() { this._fn?.(); } }

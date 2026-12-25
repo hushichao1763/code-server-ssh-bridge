@@ -1,7 +1,7 @@
 #!/bin/sh
 # Code-Server SSH Bridge — POSIX shell remote agent (fallback when Node is absent).
 # Bundled inside the VSIX and uploaded over SFTP; never downloads from the internet.
-VERSION="0.3.0"
+VERSION="0.3.1"
 PID="$$"
 
 b64enc() {
