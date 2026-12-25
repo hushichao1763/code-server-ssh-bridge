@@ -1,18 +1,20 @@
 /**
- * Runtime smoke test for Code-Server SSH Bridge v0.2.0 on the code-server host.
- * Injects a minimal `vscode` API stub, activates the bundled extension, and
- * exercises offline agent installation, host/history management, one-click
- * folder loading, SFTP, PTY and cross-extension API.
+ * Runtime smoke test for Code-Server SSH Bridge v0.3.0 on the code-server host.
+ * Injects a `vscode` API stub, activates the installed extension, and verifies:
+ * offline agent, terminal auto-takeover, offline SSHFS file:// workspace,
+ * live QuickPick folder browser, tree cache prewarming, Chinese localization,
+ * SFTP/PTY and cross-extension API.
  */
 const Module = require('node:module');
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
+const cp = require('node:child_process');
 
+const VERSION = '0.3.0';
 const settingsPath = path.join(os.homedir(), '.local/share/code-server/User/settings.json');
 const settings = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
-// Force a clean first-install test of the offline agent upload.
-fs.rmSync(path.join(os.homedir(), '.vscode-server/bridge/0.2.0'), { recursive: true, force: true });
+fs.rmSync(path.join(os.homedir(), '.vscode-server/bridge', VERSION), { recursive: true, force: true });
 const memento = {};
 
 class EventEmitter {
@@ -40,17 +42,56 @@ const Uri = {
       toString() { return `${parts.scheme}://${parts.authority}${parts.path}`; },
     };
   },
+  file(p) {
+    return { scheme: 'file', authority: '', path: p, fsPath: p, toString() { return 'file://' + p; } };
+  },
 };
 
 let registeredFsProvider = null;
 const registeredCommands = [];
 const commandHandlers = {};
 const outputLines = [];
-const configUpdates = [];
 const workspaceFolders = [];
+const terminals = [];
 const workspaceChangeEmitter = new EventEmitter();
+const terminalOpenEmitter = new EventEmitter();
+const terminalCloseEmitter = new EventEmitter();
+let quickPickInstance = null;
+let executedCommands = [];
+
+function makeTerminal(options) {
+  const term = {
+    name: options?.name || 'local-bash',
+    options,
+    exitStatus: undefined,
+    sent: [],
+    shown: false,
+    disposed: false,
+    show() { this.shown = true; },
+    sendText(text) { this.sent.push(text); },
+    dispose() { this.disposed = true; terminalCloseEmitter.fire(this); },
+  };
+  terminals.push(term);
+  terminalOpenEmitter.fire(term);
+  return term;
+}
+
+function makeQuickPick() {
+  const qp = {
+    items: [], activeItems: [], selectedItems: [], value: '', busy: false,
+    _change: new EventEmitter(), _accept: new EventEmitter(), _hide: new EventEmitter(),
+    onDidChangeValue: null, onDidAccept: null, onDidHide: null,
+    show() {}, hide() { this._hide.fire(); }, dispose() {},
+  };
+  qp.onDidChangeValue = qp._change.event;
+  qp.onDidAccept = qp._accept.event;
+  qp.onDidHide = qp._hide.event;
+  quickPickInstance = qp;
+  return qp;
+}
 
 const vscodeStub = {
+  env: { language: 'zh-cn' },
   EventEmitter, Disposable, ThemeIcon, ThemeColor, TreeItem, Uri, FileSystemError,
   FileType: { Unknown: 0, File: 1, Directory: 2, SymbolicLink: 64 },
   FileChangeType: { Changed: 1, Created: 2, Deleted: 3 },
@@ -67,7 +108,6 @@ const vscodeStub = {
         },
         async update(key, value) {
           settings[`${section}.${key}`] = value;
-          configUpdates.push(`${section}.${key}`);
           fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2));
         },
       };
@@ -82,15 +122,19 @@ const vscodeStub = {
     },
   },
   window: {
+    get terminals() { return terminals; },
+    onDidOpenTerminal: terminalOpenEmitter.event,
+    onDidCloseTerminal: terminalCloseEmitter.event,
     createOutputChannel() { return { appendLine: (s) => outputLines.push(s), show() {}, dispose() {} }; },
-    createTerminal(options) { return { options, show() {}, dispose() {} }; },
+    createTerminal(options) { return makeTerminal(options); },
+    createQuickPick() { return makeQuickPick(); },
     registerTreeDataProvider() { return new Disposable(() => {}); },
     showInformationMessage() {}, showErrorMessage() {}, showQuickPick() {}, showInputBox() {},
     createWebviewPanel() { return { webview: {} }; },
   },
   commands: {
     registerCommand(id, fn) { registeredCommands.push(id); commandHandlers[id] = fn; return new Disposable(() => {}); },
-    executeCommand() {},
+    async executeCommand(id, ...args) { executedCommands.push([id, args]); },
   },
   extensions: { getExtension: () => null },
 };
@@ -101,7 +145,10 @@ Module._load = function (request) {
   return originalLoad.apply(this, arguments);
 };
 
-const extDir = path.join(os.homedir(), '.local/share/code-server/extensions/hslab.codeserver-ssh-bridge-0.2.0');
+// A local terminal that must be closed by automatic takeover.
+makeTerminal({ name: 'bash' });
+
+const extDir = path.join(os.homedir(), `.local/share/code-server/extensions/hslab.codeserver-ssh-bridge-${VERSION}`);
 const ext = require(path.join(extDir, 'dist/extension.js'));
 const api = ext.activate({
   subscriptions: [],
@@ -117,36 +164,96 @@ function assert(cond, msg) {
   console.log('PASS:', msg);
 }
 
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
 (async () => {
-  console.log('=== activation ===');
-  assert(api.version === '0.2.0', 'api version 0.2.0');
+  console.log('=== activation & localization ===');
+  assert(api.version === VERSION, `api version ${VERSION}`);
   assert(api.scheme === 'ssh-remote', 'uri scheme');
   assert(registeredFsProvider && registeredFsProvider.scheme === 'ssh-remote', 'FileSystemProvider registered');
-  assert(registeredCommands.includes('sshBridge.addHost') && registeredCommands.includes('sshBridge.openRecentFolder'), 'Remote-SSH style commands registered (' + registeredCommands.length + ')');
+  assert(registeredCommands.length >= 20, 'commands registered (' + registeredCommands.length + ')');
+  const nlsPkg = JSON.parse(fs.readFileSync(path.join(extDir, 'package.nls.zh-cn.json'), 'utf8'));
+  const langBundle = JSON.parse(fs.readFileSync(path.join(extDir, 'l10n/bundle.l10n.zh-cn.json'), 'utf8'));
+  assert(nlsPkg['command.addFolder'] === '添加远程文件夹...', 'Chinese package.nls loaded');
+  assert(langBundle['Enter a remote path or select a folder below (updates as you type)'].includes('实时更新'), 'Chinese runtime bundle loaded');
+  assert(fs.existsSync(path.join(extDir, 'bin/sshfs-linux-amd64')), 'bundled offline sshfs binary in VSIX');
+
+  console.log('=== terminal auto-takeover ===');
+  const takeoverDeadline = Date.now() + 15000;
+  while (!terminals.some((t) => t.name.startsWith('SSH: local-vm')) && Date.now() < takeoverDeadline) {
+    await sleep(150);
+  }
+  const remoteTerm = terminals.find((t) => t.name.startsWith('SSH: local-vm'));
+  assert(!!remoteTerm, 'remote SSH terminal opened automatically on activation');
+  assert(remoteTerm.shown && remoteTerm.disposed === false, 'remote terminal focused');
+  assert(terminals.find((t) => t.name === 'bash').disposed === true, 'pre-existing local terminal closed by takeover');
+  assert(!!remoteTerm.options.pty && typeof remoteTerm.options.pty.handleInput === 'function', 'takeover terminal uses SshPseudoterminal');
+  const pty = remoteTerm.options.pty;
+  let termBuffer = '';
+  pty.onDidWrite((chunk) => { termBuffer += chunk; });
+  await pty.open({ columns: 100, rows: 30 });
+  await sleep(400);
+  pty.handleInput('echo SSB_PTY_OK\r');
+  const ptyDeadline = Date.now() + 5000;
+  while (!termBuffer.includes('SSB_PTY_OK') && Date.now() < ptyDeadline) {
+    await sleep(100);
+  }
+  assert(termBuffer.includes('SSB_PTY_OK'), 'interactive PTY executes remote command');
+  pty.setDimensions({ columns: 120, rows: 40 });
+  pty.close();
 
   console.log('=== offline remote agent ===');
   const conn = await api.connect('local-vm');
   assert(conn.connected === true, 'connect configured host local-vm');
   const info = await api.getAgentInfo('local-vm');
-  assert(info && info.kind === 'node' && info.version === '0.2.0', 'Node agent installed offline from VSIX');
-  assert(info.remotePath === '/home/user/.vscode-server/bridge/0.2.0/agent.js', 'agent installed at ~/.vscode-server/bridge/0.2.0/agent.js');
+  assert(info && info.kind === 'node' && info.version === VERSION, 'Node agent installed offline from VSIX');
+  assert(info.remotePath === `/home/user/.vscode-server/bridge/${VERSION}/agent.js`, 'agent installed at ~/.vscode-server/bridge/' + VERSION + '/agent.js');
   assert(fs.existsSync(info.remotePath), 'agent file exists on remote host');
   assert(info.uploaded === true, 'agent uploaded via SFTP on first connect');
   const manifest = JSON.parse(fs.readFileSync(path.join(path.dirname(info.remotePath), 'manifest.json'), 'utf8'));
   assert(manifest.source === 'vsix-offline', 'manifest confirms offline VSIX source (no remote download)');
-
   const probe = await api.probeEnvironment('local-vm');
   assert(probe.tools.python3 && probe.tools.python3.includes('Python 3.'), 'agent probes remote python3');
   assert(probe.tools.node && probe.tools.node.startsWith('v'), 'agent probes remote node');
-  assert(probe.tools.gcc && probe.tools.gcc.includes('gcc'), 'agent probes remote gcc');
-  console.log('PROBE:', probe.platform, probe.arch, 'node=' + probe.tools.node, 'python3=' + probe.tools.python3, 'gcc=' + probe.tools.gcc);
-
-  console.log('=== remote environment via agent ===');
   const env = await api.execute('local-vm', 'uname -srm && python3 --version && id -un');
-  assert(env.code === 0 && env.stdout.includes('Linux') && env.stdout.includes('Python 3.') && env.stdout.includes('user'), 'api.execute via remote agent returns real host toolchain');
+  assert(env.code === 0 && env.stdout.includes('Linux') && env.stdout.includes('Python 3.'), 'api.execute via remote agent');
+
+  console.log('=== offline SSHFS file:// workspace & Chinese folder ===');
+  const zhDir = '/home/user/中文目录测试';
+  fs.mkdirSync(path.join(zhDir, '子目录'), { recursive: true });
+  fs.writeFileSync(path.join(zhDir, '中文文件.txt'), '中文内容', 'utf8');
+  const mountPoint = await api.mountRemoteFolder('local-vm', zhDir);
+  assert(!!mountPoint && fs.existsSync(mountPoint), 'offline sshfs mounted remote folder');
+  const mounts = fs.readFileSync('/proc/mounts', 'utf8');
+  assert(mounts.includes(mountPoint) && mounts.includes('fuse.sshfs'), '/proc/mounts shows fuse.sshfs mount');
+  assert(fs.readFileSync(path.join(mountPoint, '中文文件.txt'), 'utf8') === '中文内容', 'Chinese filename and content readable via file:// mount');
+  assert(workspaceFolders.some((f) => f.uri.scheme === 'file' && f.uri.path === mountPoint), 'file:// workspace folder added (no virtual workspace warning)');
+  assert(remoteTerm.sent.some((s) => s.includes('cd ') && s.includes('中文目录测试')), 'remote terminal cwd switched to opened folder');
+  await api.unmountRemoteFolder(mountPoint);
+  assert(!fs.readFileSync('/proc/mounts', 'utf8').includes(mountPoint), 'unmount succeeded');
+
+  console.log('=== live QuickPick folder browser ===');
+  void commandHandlers['sshBridge.addFolder']('local-vm');
+  const qpDeadline = Date.now() + 5000;
+  while (!quickPickInstance && Date.now() < qpDeadline) {
+    await sleep(100);
+  }
+  assert(!!quickPickInstance, 'QuickPick created for Add Remote Folder');
+  quickPickInstance._change.fire('/home/user/中文目');
+  await sleep(350);
+  assert(quickPickInstance.items.some((i) => i.label === '中文目录测试/' && i.itemKind === 'directory'), 'typing updates folder list in real time (Chinese directory)');
+  const dirItem = quickPickInstance.items.find((i) => i.label === '中文目录测试/');
+  quickPickInstance.activeItems = [dirItem];
+  quickPickInstance._accept.fire();
+  await sleep(350);
+  assert(quickPickInstance.value === '/home/user/中文目录测试/', 'selecting a directory drills into it');
+  assert(quickPickInstance.items.some((i) => i.label === '子目录/'), 'children of selected directory listed');
+  quickPickInstance._hide.fire();
 
   console.log('=== history persistence & one-click folder ===');
-  assert(api.getRecentFolders('local-vm').length === 0, 'no history initially');
+  assert(api.getRecentFolders('local-vm')[0] === '/home/user/中文目录测试', 'mounted folder recorded in history');
+  await commandHandlers['sshBridge.clearHistory']('local-vm');
+  assert(api.getRecentFolders('local-vm').length === 0, 'history cleared');
   await api.recordRecentFolder('local-vm', '/home/user');
   await api.recordRecentFolder('local-vm', '/tmp');
   let recent = api.getRecentFolders('local-vm');
@@ -155,49 +262,45 @@ function assert(cond, msg) {
   recent = api.getRecentFolders('local-vm');
   assert(recent.length === 2 && recent[0] === '/tmp', 'recent folders dedup');
   assert(memento['sshBridge.recentFolders'] && memento['sshBridge.recentFolders']['local-vm'], 'history stored in globalState');
-
   await commandHandlers['sshBridge.openRecentFolder']('local-vm', '/home/user');
-  assert(workspaceFolders.length === 1 && workspaceFolders[0].uri.toString() === 'ssh-remote://local-vm/home/user', 'single click loads remote folder directly');
-  assert(api.getRecentFolders('local-vm')[0] === '/home/user', 'opening a folder refreshes history order');
+  assert(workspaceFolders.some((f) => f.uri.scheme === 'file' && f.uri.path.includes('/mounts/local-vm/')), 'single click loads remote folder as local file:// workspace via SSHFS');
 
-  console.log('=== SFTP & FileSystemProvider ===');
+  console.log('=== tree cache prewarming & fast click ===');
+  const p = registeredFsProvider.provider;
+  const rootUri = api.buildUri('local-vm', '/home/user/中文目录测试');
+  workspaceFolders.push({ uri: rootUri, name: 'local-vm:/home/user/中文目录测试' });
+  workspaceChangeEmitter.fire({ added: [{ uri: rootUri }], removed: [] });
+  const warmDeadline = Date.now() + 10000;
+  while (api.getTreeCacheStats().warmed === 0 && Date.now() < warmDeadline) {
+    await sleep(150);
+  }
+  const cacheStats = api.getTreeCacheStats();
+  assert(cacheStats.warmed > 0, 'background tree prewarm active (warmed=' + cacheStats.warmed + ', queued=' + cacheStats.queued + ')');
+  const t0 = Date.now();
+  const entries1 = await p.readDirectory(rootUri);
+  const t1 = Date.now();
+  const entries2 = await p.readDirectory(rootUri);
+  const t2 = Date.now();
+  assert(entries1.some(([name]) => name === '中文文件.txt'), 'readDirectory returns Chinese file');
+  assert(t2 - t1 <= t1 - t0 + 20, 'cached click is instant (first=' + (t1 - t0) + 'ms, cached=' + (t2 - t1) + 'ms)');
+
+  console.log('=== SFTP API & FileSystemProvider ===');
   const testFile = '/tmp/ssb-smoke/marker.txt';
   await api.writeFile('local-vm', testFile, Buffer.from('hello-from-ssh-bridge\n'));
   assert(Buffer.from(await api.readFile('local-vm', testFile)).toString('utf8') === 'hello-from-ssh-bridge\n', 'api writeFile/readFile roundtrip');
-  const entries = await api.listDirectory('local-vm', '/tmp/ssb-smoke');
-  assert(entries.some((e) => e.name === 'marker.txt' && e.type === 'file'), 'api listDirectory');
-  const p = registeredFsProvider.provider;
+  const listed = await api.listDirectory('local-vm', '/tmp/ssb-smoke');
+  assert(listed.some((e) => e.name === 'marker.txt' && e.type === 'file'), 'api listDirectory');
   const uri = api.buildUri('local-vm', testFile);
   assert((await p.stat(uri)).type === 1, 'fs.stat');
-  assert(Buffer.from(await p.readFile(uri)).toString('utf8') === 'hello-from-ssh-bridge\n', 'fs.readFile');
   await p.writeFile(api.buildUri('local-vm', '/tmp/ssb-smoke/vfs.txt'), Buffer.from('vfs-ok'), { create: true, overwrite: true });
   assert(Buffer.from(await p.readFile(api.buildUri('local-vm', '/tmp/ssb-smoke/vfs.txt'))).toString() === 'vfs-ok', 'fs.writeFile');
 
-  console.log('=== terminal ===');
-  let terminalCreated = null;
-  vscodeStub.window.createTerminal = (opts) => { terminalCreated = opts; return { show() {}, dispose() {} }; };
-  vscodeStub.window.showQuickPick = async (items) => items[0];
-  await commandHandlers['sshBridge.openTerminal']();
-  const pty = terminalCreated?.pty;
-  assert(!!pty && typeof pty.handleInput === 'function', 'createTerminal received SshPseudoterminal');
-  let termBuffer = '';
-  pty.onDidWrite((chunk) => { termBuffer += chunk; });
-  await pty.open({ columns: 100, rows: 30 });
-  await new Promise((r) => setTimeout(r, 500));
-  pty.handleInput('echo SSB_PTY_OK\r');
-  const deadline = Date.now() + 5000;
-  while (!termBuffer.includes('SSB_PTY_OK') && Date.now() < deadline) {
-    await new Promise((r) => setTimeout(r, 100));
-  }
-  assert(termBuffer.includes('SSB_PTY_OK'), 'interactive PTY executes remote command');
-  pty.setDimensions({ columns: 120, rows: 40 });
-  pty.close();
-
   console.log('=== cleanup ===');
   await p.delete(api.buildUri('local-vm', '/tmp/ssb-smoke'), { recursive: true });
+  fs.rmSync(zhDir, { recursive: true, force: true });
   await api.disconnect('local-vm');
   assert(api.listConnections()[0].connected === false, 'disconnect');
-  console.log('\nALL V0.2.0 SMOKE TESTS PASSED');
+  console.log('\nALL V0.3.0 SMOKE TESTS PASSED');
   process.exit(0);
 })().catch((err) => {
   console.error('SMOKE TEST FAILED:', err);

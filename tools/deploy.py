@@ -10,7 +10,7 @@ from pathlib import Path
 from vm import run, connect, HOST, USER, PASSWORD
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 LOCAL_VSIX = ROOT / "dist" / f"hslab.codeserver-ssh-bridge-{VERSION}.vsix"
 REMOTE_VSIX = f"/tmp/hslab.codeserver-ssh-bridge-{VERSION}.vsix"
 SETTINGS = f"/home/{USER}/.local/share/code-server/User/settings.json"
@@ -51,11 +51,19 @@ settings["sshBridge.connections"] = [
         "password": PASSWORD,
     }
 ]
+settings["sshBridge.defaultHost"] = "local-vm"
 
 payload = json.dumps(settings, ensure_ascii=False, indent=2)
 encoded = base64.b64encode(payload.encode("utf-8")).decode("ascii")
 rc, out, err = run("echo " + encoded + " | base64 -d > " + SETTINGS)
 print("SETTINGS WRITE RC", rc, out, err)
+if rc != 0:
+    sys.exit(rc)
+
+locale_path = os.path.join(os.path.dirname(SETTINGS), "locale.json")
+locale_payload = base64.b64encode(b'{"locale":"zh-cn"}\n').decode("ascii")
+rc, out, err = run("echo " + locale_payload + " | base64 -d > " + locale_path)
+print("LOCALE WRITE RC", rc, out, err)
 if rc != 0:
     sys.exit(rc)
 

@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 
 export const SCHEME = 'ssh-remote';
-export const EXTENSION_VERSION = '0.2.0';
+export const EXTENSION_VERSION = '0.3.0';
 
 export interface SshConnectionConfig {
   name: string;
@@ -70,6 +70,9 @@ export interface SshBridgeApi {
   getRecentFolders(target: string): string[];
   recordRecentFolder(target: string, remotePath: string): Promise<void>;
   openRemoteFolder(target: string, remotePath: string): Promise<void>;
+  mountRemoteFolder(target: string, remotePath: string): Promise<string>;
+  unmountRemoteFolder(mountPoint: string): Promise<void>;
+  getTreeCacheStats(): { cached: number; queued: number; warmed: number };
   getAgentInfo(target: string): Promise<AgentInstallInfo | null>;
   probeEnvironment(target: string): Promise<AgentProbe>;
   onDidChangeConnections: vscode.Event<void>;

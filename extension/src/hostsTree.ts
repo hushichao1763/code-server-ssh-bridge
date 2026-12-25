@@ -2,6 +2,7 @@ import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { SshConnection, SshConnectionManager } from './connection';
 import { FolderHistoryStore } from './history';
+import { t } from './i18n';
 
 export class RecentFolderItem extends vscode.TreeItem {
   constructor(
@@ -10,12 +11,12 @@ export class RecentFolderItem extends vscode.TreeItem {
   ) {
     super(path.posix.basename(remotePath) || remotePath, vscode.TreeItemCollapsibleState.None);
     this.description = remotePath;
-    this.tooltip = `${connection.config.name}: ${remotePath}\nClick to open directly`;
+    this.tooltip = `${connection.config.name}: ${remotePath}\n${t('Click to open directly')}`;
     this.contextValue = 'sshBridge.recentFolder';
     this.iconPath = new vscode.ThemeIcon('folder');
     this.command = {
       command: 'sshBridge.openRecentFolder',
-      title: 'Open Remote Folder',
+      title: t('Open Remote Folder'),
       arguments: [connection.config.name, remotePath],
     };
   }
@@ -28,12 +29,12 @@ export class ActionItem extends vscode.TreeItem {
   ) {
     super(
       action === 'addFolder'
-        ? 'Add Folder...'
+        ? t('Add Folder...')
         : action === 'terminal'
-          ? 'Open Remote Terminal'
+          ? t('Open Remote Terminal')
           : action === 'runCommand'
-            ? 'Run Command...'
-            : 'Inspect Remote Environment',
+            ? t('Run Command...')
+            : t('Inspect Remote Environment'),
       vscode.TreeItemCollapsibleState.None,
     );
     this.contextValue = 'sshBridge.action';
@@ -70,7 +71,7 @@ export class HostItem extends vscode.TreeItem {
     super(connection.config.name, vscode.TreeItemCollapsibleState.Expanded);
     const cfg = connection.config;
     this.description = `${cfg.username}@${cfg.host}:${cfg.port ?? 22}`;
-    this.tooltip = `${cfg.name} — ${cfg.username}@${cfg.host}:${cfg.port ?? 22} (${connection.isConnected ? 'connected' : 'disconnected'})`;
+    this.tooltip = `${cfg.name} — ${cfg.username}@${cfg.host}:${cfg.port ?? 22} (${connection.isConnected ? t('connected') : t('disconnected')})`;
     this.contextValue = 'sshBridge.host';
     this.iconPath = new vscode.ThemeIcon(
       connection.isConnected ? 'vm-connect' : 'server',
@@ -78,7 +79,7 @@ export class HostItem extends vscode.TreeItem {
     );
     this.command = {
       command: 'sshBridge.connect',
-      title: 'Connect',
+      title: t('Connect'),
       arguments: [this],
     };
   }

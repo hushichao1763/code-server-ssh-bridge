@@ -571,11 +571,11 @@ var require_ber = __commonJS({
       Reader,
       Writer
     };
-    for (t in types) {
-      if (types.hasOwnProperty(t))
-        module2.exports[t] = types[t];
+    for (t2 in types) {
+      if (types.hasOwnProperty(t2))
+        module2.exports[t2] = types[t2];
     }
-    var t;
+    var t2;
     for (e in errors) {
       if (errors.hasOwnProperty(e))
         module2.exports[e] = errors[e];
@@ -1333,34 +1333,34 @@ var require_nacl_fast = __commonJS({
         o[0] += c - 1 + 37 * (c - 1);
       }
       function sel25519(p, q, b) {
-        var t, c = ~(b - 1);
+        var t2, c = ~(b - 1);
         for (var i = 0; i < 16; i++) {
-          t = c & (p[i] ^ q[i]);
-          p[i] ^= t;
-          q[i] ^= t;
+          t2 = c & (p[i] ^ q[i]);
+          p[i] ^= t2;
+          q[i] ^= t2;
         }
       }
       function pack25519(o, n) {
         var i, j, b;
-        var m = gf(), t = gf();
-        for (i = 0; i < 16; i++) t[i] = n[i];
-        car25519(t);
-        car25519(t);
-        car25519(t);
+        var m = gf(), t2 = gf();
+        for (i = 0; i < 16; i++) t2[i] = n[i];
+        car25519(t2);
+        car25519(t2);
+        car25519(t2);
         for (j = 0; j < 2; j++) {
-          m[0] = t[0] - 65517;
+          m[0] = t2[0] - 65517;
           for (i = 1; i < 15; i++) {
-            m[i] = t[i] - 65535 - (m[i - 1] >> 16 & 1);
+            m[i] = t2[i] - 65535 - (m[i - 1] >> 16 & 1);
             m[i - 1] &= 65535;
           }
-          m[15] = t[15] - 32767 - (m[14] >> 16 & 1);
+          m[15] = t2[15] - 32767 - (m[14] >> 16 & 1);
           b = m[15] >> 16 & 1;
           m[14] &= 65535;
-          sel25519(t, m, 1 - b);
+          sel25519(t2, m, 1 - b);
         }
         for (i = 0; i < 16; i++) {
-          o[2 * i] = t[i] & 255;
-          o[2 * i + 1] = t[i] >> 8;
+          o[2 * i] = t2[i] & 255;
+          o[2 * i + 1] = t2[i] >> 8;
         }
       }
       function neq25519(a, b) {
@@ -2378,13 +2378,13 @@ var require_nacl_fast = __commonJS({
         return 0;
       }
       function add(p, q) {
-        var a = gf(), b = gf(), c = gf(), d = gf(), e = gf(), f = gf(), g = gf(), h = gf(), t = gf();
+        var a = gf(), b = gf(), c = gf(), d = gf(), e = gf(), f = gf(), g = gf(), h = gf(), t2 = gf();
         Z(a, p[1], p[0]);
-        Z(t, q[1], q[0]);
-        M(a, a, t);
+        Z(t2, q[1], q[0]);
+        M(a, a, t2);
         A(b, p[0], p[1]);
-        A(t, q[0], q[1]);
-        M(b, b, t);
+        A(t2, q[0], q[1]);
+        M(b, b, t2);
         M(c, p[3], q[3]);
         M(c, c, D2);
         M(d, p[2], q[2]);
@@ -2508,7 +2508,7 @@ var require_nacl_fast = __commonJS({
         return smlen;
       }
       function unpackneg(r, p) {
-        var t = gf(), chk = gf(), num = gf(), den = gf(), den2 = gf(), den4 = gf(), den6 = gf();
+        var t2 = gf(), chk = gf(), num = gf(), den = gf(), den2 = gf(), den4 = gf(), den6 = gf();
         set25519(r[2], gf1);
         unpack25519(r[1], p);
         S(num, r[1]);
@@ -2518,13 +2518,13 @@ var require_nacl_fast = __commonJS({
         S(den2, den);
         S(den4, den2);
         M(den6, den4, den2);
-        M(t, den6, num);
-        M(t, t, den);
-        pow2523(t, t);
-        M(t, t, num);
-        M(t, t, den);
-        M(t, t, den);
-        M(r[0], t, den);
+        M(t2, den6, num);
+        M(t2, t2, den);
+        pow2523(t2, t2);
+        M(t2, t2, num);
+        M(t2, t2, den);
+        M(t2, t2, den);
+        M(r[0], t2, den);
         S(chk, r[0]);
         M(chk, chk, den);
         if (neq25519(chk, num)) M(r[0], r[0], I);
@@ -2537,7 +2537,7 @@ var require_nacl_fast = __commonJS({
       }
       function crypto_sign_open(m, sm, n, pk) {
         var i, mlen;
-        var t = new Uint8Array(32), h = new Uint8Array(64);
+        var t2 = new Uint8Array(32), h = new Uint8Array(64);
         var p = [gf(), gf(), gf(), gf()], q = [gf(), gf(), gf(), gf()];
         mlen = -1;
         if (n < 64) return -1;
@@ -2549,9 +2549,9 @@ var require_nacl_fast = __commonJS({
         scalarmult(p, q, h);
         scalarbase(q, sm.subarray(32));
         add(p, q);
-        pack(t, p);
+        pack(t2, p);
         n -= 64;
-        if (crypto_verify_32(sm, 0, t, 0)) {
+        if (crypto_verify_32(sm, 0, t2, 0)) {
           for (i = 0; i < n; i++) m[i] = 0;
           return -1;
         }
@@ -2610,10 +2610,10 @@ var require_nacl_fast = __commonJS({
         if (sk.length !== crypto_box_SECRETKEYBYTES) throw new Error("bad secret key size");
       }
       function checkArrayTypes() {
-        var t, i;
+        var t2, i;
         for (i = 0; i < arguments.length; i++) {
-          if ((t = Object.prototype.toString.call(arguments[i])) !== "[object Uint8Array]")
-            throw new TypeError("unexpected type " + t + ", use Uint8Array");
+          if ((t2 = Object.prototype.toString.call(arguments[i])) !== "[object Uint8Array]")
+            throw new TypeError("unexpected type " + t2 + ", use Uint8Array");
         }
       }
       function cleanup(arr) {
@@ -2790,22 +2790,22 @@ var require_nacl_fast = __commonJS({
         randombytes = fn;
       };
       (function() {
-        var crypto = typeof self !== "undefined" ? self.crypto || self.msCrypto : null;
-        if (crypto && crypto.getRandomValues) {
+        var crypto2 = typeof self !== "undefined" ? self.crypto || self.msCrypto : null;
+        if (crypto2 && crypto2.getRandomValues) {
           var QUOTA = 65536;
           nacl.setPRNG(function(x, n) {
             var i, v = new Uint8Array(n);
             for (i = 0; i < n; i += QUOTA) {
-              crypto.getRandomValues(v.subarray(i, i + Math.min(n - i, QUOTA)));
+              crypto2.getRandomValues(v.subarray(i, i + Math.min(n - i, QUOTA)));
             }
             for (i = 0; i < n; i++) x[i] = v[i];
             cleanup(v);
           });
         } else if (typeof require !== "undefined") {
-          crypto = require("crypto");
-          if (crypto && crypto.randomBytes) {
+          crypto2 = require("crypto");
+          if (crypto2 && crypto2.randomBytes) {
             nacl.setPRNG(function(x, n) {
-              var i, v = crypto.randomBytes(n);
+              var i, v = crypto2.randomBytes(n);
               for (i = 0; i < n; i++) x[i] = v[i];
               cleanup(v);
             });
@@ -3892,9 +3892,9 @@ var require_bcrypt_pbkdf = __commonJS({
         x[1] ^= F(this.S, x8, 0) ^ this.P[i];
         x[0] ^= F(this.S, x8, 4) ^ this.P[i + 1];
       }
-      var t = x[0];
+      var t2 = x[0];
       x[0] = x[1] ^ this.P[17];
-      x[1] = t;
+      x[1] = t2;
     };
     Blowfish.prototype.decipher = function(x) {
       var x8 = new Uint8Array(x.buffer);
@@ -3905,9 +3905,9 @@ var require_bcrypt_pbkdf = __commonJS({
         x[1] ^= F(this.S, x8, 0) ^ this.P[i];
         x[0] ^= F(this.S, x8, 4) ^ this.P[i - 1];
       }
-      var t = x[0];
+      var t2 = x[0];
       x[0] = x[1] ^ this.P[0];
-      x[1] = t;
+      x[1] = t2;
     };
     function stream2word(data, databytes) {
       var i, temp = 0;
@@ -4073,7 +4073,7 @@ var require_bcrypt_pbkdf = __commonJS({
 var require_constants = __commonJS({
   "node_modules/ssh2/lib/protocol/constants.js"(exports2, module2) {
     "use strict";
-    var crypto = require("crypto");
+    var crypto2 = require("crypto");
     var cpuInfo;
     try {
       cpuInfo = require("cpu-features")();
@@ -4081,21 +4081,21 @@ var require_constants = __commonJS({
     }
     var { bindingAvailable, CIPHER_INFO, MAC_INFO } = require_crypto();
     var eddsaSupported = (() => {
-      if (typeof crypto.sign === "function" && typeof crypto.verify === "function") {
+      if (typeof crypto2.sign === "function" && typeof crypto2.verify === "function") {
         const key = "-----BEGIN PRIVATE KEY-----\r\nMC4CAQAwBQYDK2VwBCIEIHKj+sVa9WcD/q2DJUJaf43Kptc8xYuUQA4bOFj9vC8T\r\n-----END PRIVATE KEY-----";
         const data = Buffer.from("a");
         let sig;
         let verified;
         try {
-          sig = crypto.sign(null, data, key);
-          verified = crypto.verify(null, data, key, sig);
+          sig = crypto2.sign(null, data, key);
+          verified = crypto2.verify(null, data, key, sig);
         } catch {
         }
         return Buffer.isBuffer(sig) && sig.length === 64 && verified === true;
       }
       return false;
     })();
-    var curve25519Supported = typeof crypto.diffieHellman === "function" && typeof crypto.generateKeyPairSync === "function" && typeof crypto.createPublicKey === "function";
+    var curve25519Supported = typeof crypto2.diffieHellman === "function" && typeof crypto2.generateKeyPairSync === "function" && typeof crypto2.createPublicKey === "function";
     var DEFAULT_KEX = [
       // https://tools.ietf.org/html/rfc5656#section-10.1
       "ecdh-sha2-nistp256",
@@ -4138,7 +4138,7 @@ var require_constants = __commonJS({
       "ssh-dss"
     ]);
     var canUseCipher = (() => {
-      const ciphers = crypto.getCiphers();
+      const ciphers = crypto2.getCiphers();
       return (name) => ciphers.includes(CIPHER_INFO[name].sslName);
     })();
     var DEFAULT_CIPHER = [
@@ -4176,7 +4176,7 @@ var require_constants = __commonJS({
       "arcfour"
     ].filter(canUseCipher));
     var canUseMAC = (() => {
-      const hashes = crypto.getHashes();
+      const hashes = crypto2.getHashes();
       return (name) => hashes.includes(MAC_INFO[name].sslName);
     })();
     var DEFAULT_MAC = [
@@ -4926,9 +4926,9 @@ var require_poly1305 = __commonJS({
             return p;
           } }, l = N(a), A = [];
           a = 0;
-          if (e) for (var t = 0; t < e.length; t++) {
-            var aa = f[d[t]];
-            aa ? (0 === a && (a = da()), A[t] = aa(e[t])) : A[t] = e[t];
+          if (e) for (var t2 = 0; t2 < e.length; t2++) {
+            var aa = f[d[t2]];
+            aa ? (0 === a && (a = da()), A[t2] = aa(e[t2])) : A[t2] = e[t2];
           }
           d = l.apply(null, A);
           d = (function(g) {
@@ -5042,10 +5042,10 @@ var require_poly1305 = __commonJS({
             var A = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=".indexOf(a.charAt(d++));
             e = e << 2 | f >> 4;
             f = (f & 15) << 4 | l >> 2;
-            var t = (l & 3) << 6 | A;
+            var t2 = (l & 3) << 6 | A;
             c += String.fromCharCode(e);
             64 !== l && (c += String.fromCharCode(f));
-            64 !== A && (c += String.fromCharCode(t));
+            64 !== A && (c += String.fromCharCode(t2));
           } while (d < a.length);
           return c;
         };
@@ -6507,7 +6507,7 @@ var require_crypto = __commonJS({
       MAC_INFO,
       bindingAvailable: !!binding,
       init: (() => {
-        return new Promise(async (resolve, reject) => {
+        return new Promise(async (resolve2, reject) => {
           try {
             POLY1305_WASM_MODULE = await require_poly1305()();
             POLY1305_RESULT_MALLOC = POLY1305_WASM_MODULE._malloc(16);
@@ -6519,7 +6519,7 @@ var require_crypto = __commonJS({
           } catch (ex) {
             return reject(ex);
           }
-          resolve();
+          resolve2();
         });
       })(),
       NullCipher,
@@ -6537,7 +6537,7 @@ var require_keyParser = __commonJS({
     var {
       createDecipheriv,
       createECDH,
-      createHash,
+      createHash: createHash2,
       createHmac,
       createSign,
       createVerify,
@@ -7225,11 +7225,11 @@ ${formatted}-----END ${type} KEY-----`;
                 );
               }
               const ivSlice = bufferSlice(cipherIV, 0, 8);
-              let cipherKey = createHash("md5").update(passphrase).update(ivSlice).digest();
+              let cipherKey = createHash2("md5").update(passphrase).update(ivSlice).digest();
               while (cipherKey.length < encInfo.keyLen) {
                 cipherKey = combineBuffers(
                   cipherKey,
-                  createHash("md5").update(cipherKey).update(passphrase).update(ivSlice).digest()
+                  createHash2("md5").update(cipherKey).update(passphrase).update(ivSlice).digest()
                 );
               }
               if (cipherKey.length > encInfo.keyLen)
@@ -7394,8 +7394,8 @@ ${formatted}-----END ${type} KEY-----`;
         if (encrypted) {
           const encInfo = CIPHER_INFO[cipherName];
           let cipherKey = combineBuffers(
-            createHash("sha1").update(PPK_PP1).update(passphrase).digest(),
-            createHash("sha1").update(PPK_PP2).update(passphrase).digest()
+            createHash2("sha1").update(PPK_PP1).update(passphrase).digest(),
+            createHash2("sha1").update(PPK_PP2).update(passphrase).digest()
           );
           if (cipherKey.length > encInfo.keyLen)
             cipherKey = bufferSlice(cipherKey, 0, encInfo.keyLen);
@@ -7435,7 +7435,7 @@ ${formatted}-----END ${type} KEY-----`;
           passphrase = EMPTY_PASSPHRASE;
         const calcMAC = createHmac(
           "sha1",
-          createHash("sha1").update("putty-private-key-file-mac-key").update(passphrase).digest()
+          createHash2("sha1").update("putty-private-key-file-mac-key").update(passphrase).digest()
         ).update(macData).digest("hex");
         if (calcMAC !== mac) {
           if (encrypted) {
@@ -7777,9 +7777,9 @@ var require_agent = __commonJS({
     "use strict";
     var { Socket } = require("net");
     var { Duplex } = require("stream");
-    var { resolve } = require("path");
+    var { resolve: resolve2 } = require("path");
     var { readFile } = require("fs");
-    var { execFile, spawn } = require("child_process");
+    var { execFile, spawn: spawn2 } = require("child_process");
     var { isParsedKey, parseKey } = require_keyParser();
     var {
       makeBufferParser,
@@ -7913,7 +7913,7 @@ var require_agent = __commonJS({
       const RET_ERR_BINSTDIN = 13;
       const RET_ERR_BINSTDOUT = 14;
       const RET_ERR_BADLEN = 15;
-      const EXEPATH = resolve(__dirname, "..", "util/pagent.exe");
+      const EXEPATH = resolve2(__dirname, "..", "util/pagent.exe");
       const ERROR = {
         [RET_ERR_BADARGS]: new Error("Invalid pagent.exe arguments"),
         [RET_ERR_UNAVAILABLE]: new Error("Pageant is not running"),
@@ -7956,7 +7956,7 @@ var require_agent = __commonJS({
             return cb(new Error("Unexpected multiple agent requests"));
           this.buffer = null;
           let error;
-          const proc = this.proc = spawn(EXEPATH, [data.length]);
+          const proc = this.proc = spawn2(EXEPATH, [data.length]);
           proc.stdout.on("data", (data2) => {
             this.push(data2);
           });
@@ -8079,11 +8079,11 @@ var require_agent = __commonJS({
       };
     })();
     var WINDOWS_PIPE_REGEX = /^[/\\][/\\]\.[/\\]pipe[/\\].+/;
-    function createAgent(path6) {
-      if (process.platform === "win32" && !WINDOWS_PIPE_REGEX.test(path6)) {
-        return path6 === "pageant" ? new PageantAgent() : new CygwinAgent(path6);
+    function createAgent(path10) {
+      if (process.platform === "win32" && !WINDOWS_PIPE_REGEX.test(path10)) {
+        return path10 === "pageant" ? new PageantAgent() : new CygwinAgent(path10);
       }
-      return new OpenSSHAgent(path6);
+      return new OpenSSHAgent(path10);
     }
     var AgentProtocol = (() => {
       const SSH_AGENTC_REQUEST_IDENTITIES = 11;
@@ -9322,7 +9322,7 @@ var require_handlers_misc = __commonJS({
         bufferParser.init(payload, 1);
         const type = bufferParser.readString(true);
         const sender = bufferParser.readUInt32BE();
-        const window3 = bufferParser.readUInt32BE();
+        const window5 = bufferParser.readUInt32BE();
         const packetSize = bufferParser.readUInt32BE();
         let channelInfo;
         switch (type) {
@@ -9337,7 +9337,7 @@ var require_handlers_misc = __commonJS({
               channelInfo = {
                 type,
                 sender,
-                window: window3,
+                window: window5,
                 packetSize,
                 data: { destIP, destPort, srcIP, srcPort }
               };
@@ -9352,7 +9352,7 @@ var require_handlers_misc = __commonJS({
               channelInfo = {
                 type,
                 sender,
-                window: window3,
+                window: window5,
                 packetSize,
                 data: { socketPath }
               };
@@ -9366,7 +9366,7 @@ var require_handlers_misc = __commonJS({
               channelInfo = {
                 type,
                 sender,
-                window: window3,
+                window: window5,
                 packetSize,
                 data: { srcIP, srcPort }
               };
@@ -9377,7 +9377,7 @@ var require_handlers_misc = __commonJS({
             channelInfo = {
               type,
               sender,
-              window: window3,
+              window: window5,
               packetSize,
               data: {}
             };
@@ -9406,7 +9406,7 @@ var require_handlers_misc = __commonJS({
         bufferParser.init(payload, 1);
         const recipient = bufferParser.readUInt32BE();
         const sender = bufferParser.readUInt32BE();
-        const window3 = bufferParser.readUInt32BE();
+        const window5 = bufferParser.readUInt32BE();
         const packetSize = bufferParser.readUInt32BE();
         const data = bufferParser.avail() ? bufferParser.readRaw() : void 0;
         bufferParser.clear();
@@ -9421,7 +9421,7 @@ var require_handlers_misc = __commonJS({
         );
         const handler = self2._handlers.CHANNEL_OPEN_CONFIRMATION;
         if (handler)
-          handler(self2, { recipient, sender, window: window3, packetSize, data });
+          handler(self2, { recipient, sender, window: window5, packetSize, data });
       },
       [MESSAGE.CHANNEL_OPEN_FAILURE]: (self2, payload) => {
         bufferParser.init(payload, 1);
@@ -9757,7 +9757,7 @@ var require_kex = __commonJS({
       createDiffieHellman,
       createDiffieHellmanGroup,
       createECDH,
-      createHash,
+      createHash: createHash2,
       createPublicKey,
       diffieHellman,
       generateKeyPairSync,
@@ -10183,7 +10183,7 @@ var require_kex = __commonJS({
               DISCONNECT_REASON.KEY_EXCHANGE_FAILED
             );
           }
-          const hash = createHash(this.hashName);
+          const hash = createHash2(this.hashName);
           hashString(hash, isServer ? this._remoteIdentRaw : this._identRaw);
           hashString(hash, isServer ? this._identRaw : this._remoteIdentRaw);
           hashString(hash, isServer ? this._remoteKexinit : this._kexinit);
@@ -11191,9 +11191,9 @@ var require_kex = __commonJS({
     function generateKEXVal(len, hashName, secret, exchangeHash, sessionID, char) {
       let ret;
       if (len) {
-        let digest = createHash(hashName).update(secret).update(exchangeHash).update(char).update(sessionID).digest();
+        let digest = createHash2(hashName).update(secret).update(exchangeHash).update(char).update(sessionID).digest();
         while (digest.length < len) {
-          const chunk = createHash(hashName).update(secret).update(exchangeHash).update(digest).digest();
+          const chunk = createHash2(hashName).update(secret).update(exchangeHash).update(digest).digest();
           const extended = Buffer.allocUnsafe(digest.length + chunk.length);
           extended.set(digest, 0);
           extended.set(chunk, digest.length);
@@ -13058,8 +13058,8 @@ var require_SFTP = __commonJS({
   "node_modules/ssh2/lib/protocol/SFTP.js"(exports2, module2) {
     "use strict";
     var EventEmitter6 = require("events");
-    var fs3 = require("fs");
-    var { constants } = fs3;
+    var fs5 = require("fs");
+    var { constants } = fs5;
     var {
       Readable: ReadableStream,
       Writable: WritableStream
@@ -13327,17 +13327,17 @@ var require_SFTP = __commonJS({
       // ===========================================================================
       // Client-specific ===========================================================
       // ===========================================================================
-      createReadStream(path6, options) {
+      createReadStream(path10, options) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
-        return new ReadStream(this, path6, options);
+        return new ReadStream(this, path10, options);
       }
-      createWriteStream(path6, options) {
+      createWriteStream(path10, options) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
-        return new WriteStream(this, path6, options);
+        return new WriteStream(this, path10, options);
       }
-      open(path6, flags_, attrs, cb) {
+      open(path10, flags_, attrs, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
         if (typeof attrs === "function") {
@@ -13356,7 +13356,7 @@ var require_SFTP = __commonJS({
           attrsFlags = attrs.flags;
           attrsLen = attrs.nb;
         }
-        const pathLen = Buffer.byteLength(path6);
+        const pathLen = Buffer.byteLength(path10);
         let p = 9;
         const buf = Buffer.allocUnsafe(4 + 1 + 4 + 4 + pathLen + 4 + 4 + attrsLen);
         writeUInt32BE(buf, buf.length - 4, 0);
@@ -13364,7 +13364,7 @@ var require_SFTP = __commonJS({
         const reqid = this._writeReqid = this._writeReqid + 1 & MAX_REQID;
         writeUInt32BE(buf, reqid, 5);
         writeUInt32BE(buf, pathLen, p);
-        buf.utf8Write(path6, p += 4, pathLen);
+        buf.utf8Write(path10, p += 4, pathLen);
         writeUInt32BE(buf, flags, p += pathLen);
         writeUInt32BE(buf, attrsFlags, p += 4);
         if (attrsLen) {
@@ -13488,14 +13488,14 @@ var require_SFTP = __commonJS({
       fastGet(remotePath, localPath, opts, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
-        fastXfer(this, fs3, remotePath, localPath, opts, cb);
+        fastXfer(this, fs5, remotePath, localPath, opts, cb);
       }
       fastPut(localPath, remotePath, opts, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
-        fastXfer(fs3, this, localPath, remotePath, opts, cb);
+        fastXfer(fs5, this, localPath, remotePath, opts, cb);
       }
-      readFile(path6, options, callback_) {
+      readFile(path10, options, callback_) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
         let callback;
@@ -13568,13 +13568,13 @@ var require_SFTP = __commonJS({
             return callback && callback(er, buffer);
           });
         };
-        this.open(path6, flag, 438, (er, handle_) => {
+        this.open(path10, flag, 438, (er, handle_) => {
           if (er)
             return callback && callback(er);
           handle = handle_;
           const tryStat = (er2, st) => {
             if (er2) {
-              this.stat(path6, (er_, st_) => {
+              this.stat(path10, (er_, st_) => {
                 if (er_) {
                   return this.close(handle, () => {
                     callback && callback(er2);
@@ -13595,7 +13595,7 @@ var require_SFTP = __commonJS({
           this.fstat(handle, tryStat);
         });
       }
-      writeFile(path6, data, options, callback_) {
+      writeFile(path10, data, options, callback_) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
         let callback;
@@ -13614,7 +13614,7 @@ var require_SFTP = __commonJS({
         if (options.encoding && !Buffer.isEncoding(options.encoding))
           throw new Error(`Unknown encoding: ${options.encoding}`);
         const flag = options.flag || "w";
-        this.open(path6, flag, options.mode, (openErr, handle) => {
+        this.open(path10, flag, options.mode, (openErr, handle) => {
           if (openErr) {
             callback && callback(openErr);
           } else {
@@ -13623,7 +13623,7 @@ var require_SFTP = __commonJS({
             if (position === null) {
               const tryStat = (er, st) => {
                 if (er) {
-                  this.stat(path6, (er_, st_) => {
+                  this.stat(path10, (er_, st_) => {
                     if (er_) {
                       return this.close(handle, () => {
                         callback && callback(er);
@@ -13642,7 +13642,7 @@ var require_SFTP = __commonJS({
           }
         });
       }
-      appendFile(path6, data, options, callback_) {
+      appendFile(path10, data, options, callback_) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
         let callback;
@@ -13660,12 +13660,12 @@ var require_SFTP = __commonJS({
           throw new TypeError("Bad arguments");
         if (!options.flag)
           options = Object.assign({ flag: "a" }, options);
-        this.writeFile(path6, data, options, callback);
+        this.writeFile(path10, data, options, callback);
       }
-      exists(path6, cb) {
+      exists(path10, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
-        this.stat(path6, (err) => {
+        this.stat(path10, (err) => {
           cb && cb(err ? false : true);
         });
       }
@@ -13708,7 +13708,7 @@ var require_SFTP = __commonJS({
           `SFTP: Outbound: ${isBuffered ? "Buffered" : "Sending"} RENAME`
         );
       }
-      mkdir(path6, attrs, cb) {
+      mkdir(path10, attrs, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
         let flags = 0;
@@ -13722,7 +13722,7 @@ var require_SFTP = __commonJS({
           flags = attrs.flags;
           attrsLen = attrs.nb;
         }
-        const pathLen = Buffer.byteLength(path6);
+        const pathLen = Buffer.byteLength(path10);
         let p = 9;
         const buf = Buffer.allocUnsafe(4 + 1 + 4 + 4 + pathLen + 4 + attrsLen);
         writeUInt32BE(buf, buf.length - 4, 0);
@@ -13730,7 +13730,7 @@ var require_SFTP = __commonJS({
         const reqid = this._writeReqid = this._writeReqid + 1 & MAX_REQID;
         writeUInt32BE(buf, reqid, 5);
         writeUInt32BE(buf, pathLen, p);
-        buf.utf8Write(path6, p += 4, pathLen);
+        buf.utf8Write(path10, p += 4, pathLen);
         writeUInt32BE(buf, flags, p += pathLen);
         if (attrsLen) {
           p += 4;
@@ -13746,10 +13746,10 @@ var require_SFTP = __commonJS({
           `SFTP: Outbound: ${isBuffered ? "Buffered" : "Sending"} MKDIR`
         );
       }
-      rmdir(path6, cb) {
+      rmdir(path10, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
-        const pathLen = Buffer.byteLength(path6);
+        const pathLen = Buffer.byteLength(path10);
         let p = 9;
         const buf = Buffer.allocUnsafe(4 + 1 + 4 + 4 + pathLen);
         writeUInt32BE(buf, buf.length - 4, 0);
@@ -13757,7 +13757,7 @@ var require_SFTP = __commonJS({
         const reqid = this._writeReqid = this._writeReqid + 1 & MAX_REQID;
         writeUInt32BE(buf, reqid, 5);
         writeUInt32BE(buf, pathLen, p);
-        buf.utf8Write(path6, p += 4, pathLen);
+        buf.utf8Write(path10, p += 4, pathLen);
         this._requests[reqid] = { cb };
         const isBuffered = sendOrBuffer(this, buf);
         this._debug && this._debug(
@@ -13847,10 +13847,10 @@ var require_SFTP = __commonJS({
           `SFTP: Outbound: ${isBuffered ? "Buffered" : "Sending"} FSTAT`
         );
       }
-      stat(path6, cb) {
+      stat(path10, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
-        const pathLen = Buffer.byteLength(path6);
+        const pathLen = Buffer.byteLength(path10);
         let p = 9;
         const buf = Buffer.allocUnsafe(4 + 1 + 4 + 4 + pathLen);
         writeUInt32BE(buf, buf.length - 4, 0);
@@ -13858,17 +13858,17 @@ var require_SFTP = __commonJS({
         const reqid = this._writeReqid = this._writeReqid + 1 & MAX_REQID;
         writeUInt32BE(buf, reqid, 5);
         writeUInt32BE(buf, pathLen, p);
-        buf.utf8Write(path6, p += 4, pathLen);
+        buf.utf8Write(path10, p += 4, pathLen);
         this._requests[reqid] = { cb };
         const isBuffered = sendOrBuffer(this, buf);
         this._debug && this._debug(
           `SFTP: Outbound: ${isBuffered ? "Buffered" : "Sending"} STAT`
         );
       }
-      lstat(path6, cb) {
+      lstat(path10, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
-        const pathLen = Buffer.byteLength(path6);
+        const pathLen = Buffer.byteLength(path10);
         let p = 9;
         const buf = Buffer.allocUnsafe(4 + 1 + 4 + 4 + pathLen);
         writeUInt32BE(buf, buf.length - 4, 0);
@@ -13876,17 +13876,17 @@ var require_SFTP = __commonJS({
         const reqid = this._writeReqid = this._writeReqid + 1 & MAX_REQID;
         writeUInt32BE(buf, reqid, 5);
         writeUInt32BE(buf, pathLen, p);
-        buf.utf8Write(path6, p += 4, pathLen);
+        buf.utf8Write(path10, p += 4, pathLen);
         this._requests[reqid] = { cb };
         const isBuffered = sendOrBuffer(this, buf);
         this._debug && this._debug(
           `SFTP: Outbound: ${isBuffered ? "Buffered" : "Sending"} LSTAT`
         );
       }
-      opendir(path6, cb) {
+      opendir(path10, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
-        const pathLen = Buffer.byteLength(path6);
+        const pathLen = Buffer.byteLength(path10);
         let p = 9;
         const buf = Buffer.allocUnsafe(4 + 1 + 4 + 4 + pathLen);
         writeUInt32BE(buf, buf.length - 4, 0);
@@ -13894,14 +13894,14 @@ var require_SFTP = __commonJS({
         const reqid = this._writeReqid = this._writeReqid + 1 & MAX_REQID;
         writeUInt32BE(buf, reqid, 5);
         writeUInt32BE(buf, pathLen, p);
-        buf.utf8Write(path6, p += 4, pathLen);
+        buf.utf8Write(path10, p += 4, pathLen);
         this._requests[reqid] = { cb };
         const isBuffered = sendOrBuffer(this, buf);
         this._debug && this._debug(
           `SFTP: Outbound: ${isBuffered ? "Buffered" : "Sending"} OPENDIR`
         );
       }
-      setstat(path6, attrs, cb) {
+      setstat(path10, attrs, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
         let flags = 0;
@@ -13913,7 +13913,7 @@ var require_SFTP = __commonJS({
         } else if (typeof attrs === "function") {
           cb = attrs;
         }
-        const pathLen = Buffer.byteLength(path6);
+        const pathLen = Buffer.byteLength(path10);
         let p = 9;
         const buf = Buffer.allocUnsafe(4 + 1 + 4 + 4 + pathLen + 4 + attrsLen);
         writeUInt32BE(buf, buf.length - 4, 0);
@@ -13921,7 +13921,7 @@ var require_SFTP = __commonJS({
         const reqid = this._writeReqid = this._writeReqid + 1 & MAX_REQID;
         writeUInt32BE(buf, reqid, 5);
         writeUInt32BE(buf, pathLen, p);
-        buf.utf8Write(path6, p += 4, pathLen);
+        buf.utf8Write(path10, p += 4, pathLen);
         writeUInt32BE(buf, flags, p += pathLen);
         if (attrsLen) {
           p += 4;
@@ -13981,8 +13981,8 @@ var require_SFTP = __commonJS({
           mtime: toUnixTimestamp(mtime)
         }, cb);
       }
-      utimes(path6, atime, mtime, cb) {
-        return this.setstat(path6, {
+      utimes(path10, atime, mtime, cb) {
+        return this.setstat(path10, {
           atime: toUnixTimestamp(atime),
           mtime: toUnixTimestamp(mtime)
         }, cb);
@@ -13993,8 +13993,8 @@ var require_SFTP = __commonJS({
           gid
         }, cb);
       }
-      chown(path6, uid, gid, cb) {
-        return this.setstat(path6, {
+      chown(path10, uid, gid, cb) {
+        return this.setstat(path10, {
           uid,
           gid
         }, cb);
@@ -14004,15 +14004,15 @@ var require_SFTP = __commonJS({
           mode
         }, cb);
       }
-      chmod(path6, mode, cb) {
-        return this.setstat(path6, {
+      chmod(path10, mode, cb) {
+        return this.setstat(path10, {
           mode
         }, cb);
       }
-      readlink(path6, cb) {
+      readlink(path10, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
-        const pathLen = Buffer.byteLength(path6);
+        const pathLen = Buffer.byteLength(path10);
         let p = 9;
         const buf = Buffer.allocUnsafe(4 + 1 + 4 + 4 + pathLen);
         writeUInt32BE(buf, buf.length - 4, 0);
@@ -14020,7 +14020,7 @@ var require_SFTP = __commonJS({
         const reqid = this._writeReqid = this._writeReqid + 1 & MAX_REQID;
         writeUInt32BE(buf, reqid, 5);
         writeUInt32BE(buf, pathLen, p);
-        buf.utf8Write(path6, p += 4, pathLen);
+        buf.utf8Write(path10, p += 4, pathLen);
         this._requests[reqid] = {
           cb: (err, names) => {
             if (typeof cb !== "function")
@@ -14065,10 +14065,10 @@ var require_SFTP = __commonJS({
           `SFTP: Outbound: ${isBuffered ? "Buffered" : "Sending"} SYMLINK`
         );
       }
-      realpath(path6, cb) {
+      realpath(path10, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
-        const pathLen = Buffer.byteLength(path6);
+        const pathLen = Buffer.byteLength(path10);
         let p = 9;
         const buf = Buffer.allocUnsafe(4 + 1 + 4 + 4 + pathLen);
         writeUInt32BE(buf, buf.length - 4, 0);
@@ -14076,7 +14076,7 @@ var require_SFTP = __commonJS({
         const reqid = this._writeReqid = this._writeReqid + 1 & MAX_REQID;
         writeUInt32BE(buf, reqid, 5);
         writeUInt32BE(buf, pathLen, p);
-        buf.utf8Write(path6, p += 4, pathLen);
+        buf.utf8Write(path10, p += 4, pathLen);
         this._requests[reqid] = {
           cb: (err, names) => {
             if (typeof cb !== "function")
@@ -14121,13 +14121,13 @@ var require_SFTP = __commonJS({
           this._debug(`SFTP: Outbound: ${which} posix-rename@openssh.com`);
         }
       }
-      ext_openssh_statvfs(path6, cb) {
+      ext_openssh_statvfs(path10, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
         const ext = this._extensions["statvfs@openssh.com"];
         if (!ext || ext !== "2")
           throw new Error("Server does not support this extended request");
-        const pathLen = Buffer.byteLength(path6);
+        const pathLen = Buffer.byteLength(path10);
         let p = 9;
         const buf = Buffer.allocUnsafe(4 + 1 + 4 + 4 + 19 + 4 + pathLen);
         writeUInt32BE(buf, buf.length - 4, 0);
@@ -14137,7 +14137,7 @@ var require_SFTP = __commonJS({
         writeUInt32BE(buf, 19, p);
         buf.utf8Write("statvfs@openssh.com", p += 4, 19);
         writeUInt32BE(buf, pathLen, p += 19);
-        buf.utf8Write(path6, p += 4, pathLen);
+        buf.utf8Write(path10, p += 4, pathLen);
         this._requests[reqid] = { extended: "statvfs@openssh.com", cb };
         const isBuffered = sendOrBuffer(this, buf);
         if (this._debug) {
@@ -14223,7 +14223,7 @@ var require_SFTP = __commonJS({
           `SFTP: Outbound: ${isBuffered ? "Buffered" : "Sending"} fsync@openssh.com`
         );
       }
-      ext_openssh_lsetstat(path6, attrs, cb) {
+      ext_openssh_lsetstat(path10, attrs, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
         const ext = this._extensions["lsetstat@openssh.com"];
@@ -14238,7 +14238,7 @@ var require_SFTP = __commonJS({
         } else if (typeof attrs === "function") {
           cb = attrs;
         }
-        const pathLen = Buffer.byteLength(path6);
+        const pathLen = Buffer.byteLength(path10);
         let p = 9;
         const buf = Buffer.allocUnsafe(4 + 1 + 4 + 4 + 20 + 4 + pathLen + 4 + attrsLen);
         writeUInt32BE(buf, buf.length - 4, 0);
@@ -14248,7 +14248,7 @@ var require_SFTP = __commonJS({
         writeUInt32BE(buf, 20, p);
         buf.utf8Write("lsetstat@openssh.com", p += 4, 20);
         writeUInt32BE(buf, pathLen, p += 20);
-        buf.utf8Write(path6, p += 4, pathLen);
+        buf.utf8Write(path10, p += 4, pathLen);
         writeUInt32BE(buf, flags, p += pathLen);
         if (attrsLen) {
           p += 4;
@@ -14265,13 +14265,13 @@ var require_SFTP = __commonJS({
           this._debug(`SFTP: Outbound: ${status} lsetstat@openssh.com`);
         }
       }
-      ext_openssh_expandPath(path6, cb) {
+      ext_openssh_expandPath(path10, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
         const ext = this._extensions["expand-path@openssh.com"];
         if (ext !== "1")
           throw new Error("Server does not support this extended request");
-        const pathLen = Buffer.byteLength(path6);
+        const pathLen = Buffer.byteLength(path10);
         let p = 9;
         const buf = Buffer.allocUnsafe(4 + 1 + 4 + 4 + 23 + 4 + pathLen);
         writeUInt32BE(buf, buf.length - 4, 0);
@@ -14281,7 +14281,7 @@ var require_SFTP = __commonJS({
         writeUInt32BE(buf, 23, p);
         buf.utf8Write("expand-path@openssh.com", p += 4, 23);
         writeUInt32BE(buf, pathLen, p += 20);
-        buf.utf8Write(path6, p += 4, pathLen);
+        buf.utf8Write(path10, p += 4, pathLen);
         this._requests[reqid] = {
           cb: (err, names) => {
             if (typeof cb !== "function")
@@ -14754,13 +14754,13 @@ var require_SFTP = __commonJS({
             if (--left === 0)
               cb(err);
           };
-          if (srcHandle && (src === fs3 || src.outgoing.state === "open"))
+          if (srcHandle && (src === fs5 || src.outgoing.state === "open"))
             ++left;
-          if (dstHandle && (dst === fs3 || dst.outgoing.state === "open"))
+          if (dstHandle && (dst === fs5 || dst.outgoing.state === "open"))
             ++left;
-          if (srcHandle && (src === fs3 || src.outgoing.state === "open"))
+          if (srcHandle && (src === fs5 || src.outgoing.state === "open"))
             src.close(srcHandle, cbfinal);
-          if (dstHandle && (dst === fs3 || dst.outgoing.state === "open"))
+          if (dstHandle && (dst === fs5 || dst.outgoing.state === "open"))
             dst.close(dstHandle, cbfinal);
         } else {
           cb(err);
@@ -14776,7 +14776,7 @@ var require_SFTP = __commonJS({
           tryStat(null, { size: fileSize });
         function tryStat(err2, attrs) {
           if (err2) {
-            if (src !== fs3) {
+            if (src !== fs5) {
               src.stat(srcPath, (err_, attrs_) => {
                 if (err_)
                   return onerror(err2);
@@ -15559,12 +15559,12 @@ var require_SFTP = __commonJS({
       [REQUEST.LSTAT]: (sftp, payload) => {
         bufferParser.init(payload, 1);
         const reqID = bufferParser.readUInt32BE();
-        const path6 = bufferParser.readString(true);
+        const path10 = bufferParser.readString(true);
         bufferParser.clear();
-        if (path6 === void 0)
+        if (path10 === void 0)
           return doFatalSFTPError(sftp, "Malformed LSTAT packet");
         sftp._debug && sftp._debug(`SFTP: Inbound: Received LSTAT (id:${reqID})`);
-        if (!sftp.emit("LSTAT", reqID, path6)) {
+        if (!sftp.emit("LSTAT", reqID, path10)) {
           sftp.status(reqID, STATUS_CODE.OP_UNSUPPORTED);
         }
       },
@@ -15583,13 +15583,13 @@ var require_SFTP = __commonJS({
       [REQUEST.SETSTAT]: (sftp, payload) => {
         bufferParser.init(payload, 1);
         const reqID = bufferParser.readUInt32BE();
-        const path6 = bufferParser.readString(true);
+        const path10 = bufferParser.readString(true);
         const attrs = readAttrs(sftp._biOpt);
         bufferParser.clear();
         if (attrs === void 0)
           return doFatalSFTPError(sftp, "Malformed SETSTAT packet");
         sftp._debug && sftp._debug(`SFTP: Inbound: Received SETSTAT (id:${reqID})`);
-        if (!sftp.emit("SETSTAT", reqID, path6, attrs)) {
+        if (!sftp.emit("SETSTAT", reqID, path10, attrs)) {
           sftp.status(reqID, STATUS_CODE.OP_UNSUPPORTED);
         }
       },
@@ -15611,12 +15611,12 @@ var require_SFTP = __commonJS({
       [REQUEST.OPENDIR]: (sftp, payload) => {
         bufferParser.init(payload, 1);
         const reqID = bufferParser.readUInt32BE();
-        const path6 = bufferParser.readString(true);
+        const path10 = bufferParser.readString(true);
         bufferParser.clear();
-        if (path6 === void 0)
+        if (path10 === void 0)
           return doFatalSFTPError(sftp, "Malformed OPENDIR packet");
         sftp._debug && sftp._debug(`SFTP: Inbound: Received OPENDIR (id:${reqID})`);
-        if (!sftp.emit("OPENDIR", reqID, path6)) {
+        if (!sftp.emit("OPENDIR", reqID, path10)) {
           sftp.status(reqID, STATUS_CODE.OP_UNSUPPORTED);
         }
       },
@@ -15635,63 +15635,63 @@ var require_SFTP = __commonJS({
       [REQUEST.REMOVE]: (sftp, payload) => {
         bufferParser.init(payload, 1);
         const reqID = bufferParser.readUInt32BE();
-        const path6 = bufferParser.readString(true);
+        const path10 = bufferParser.readString(true);
         bufferParser.clear();
-        if (path6 === void 0)
+        if (path10 === void 0)
           return doFatalSFTPError(sftp, "Malformed REMOVE packet");
         sftp._debug && sftp._debug(`SFTP: Inbound: Received REMOVE (id:${reqID})`);
-        if (!sftp.emit("REMOVE", reqID, path6)) {
+        if (!sftp.emit("REMOVE", reqID, path10)) {
           sftp.status(reqID, STATUS_CODE.OP_UNSUPPORTED);
         }
       },
       [REQUEST.MKDIR]: (sftp, payload) => {
         bufferParser.init(payload, 1);
         const reqID = bufferParser.readUInt32BE();
-        const path6 = bufferParser.readString(true);
+        const path10 = bufferParser.readString(true);
         const attrs = readAttrs(sftp._biOpt);
         bufferParser.clear();
         if (attrs === void 0)
           return doFatalSFTPError(sftp, "Malformed MKDIR packet");
         sftp._debug && sftp._debug(`SFTP: Inbound: Received MKDIR (id:${reqID})`);
-        if (!sftp.emit("MKDIR", reqID, path6, attrs)) {
+        if (!sftp.emit("MKDIR", reqID, path10, attrs)) {
           sftp.status(reqID, STATUS_CODE.OP_UNSUPPORTED);
         }
       },
       [REQUEST.RMDIR]: (sftp, payload) => {
         bufferParser.init(payload, 1);
         const reqID = bufferParser.readUInt32BE();
-        const path6 = bufferParser.readString(true);
+        const path10 = bufferParser.readString(true);
         bufferParser.clear();
-        if (path6 === void 0)
+        if (path10 === void 0)
           return doFatalSFTPError(sftp, "Malformed RMDIR packet");
         sftp._debug && sftp._debug(`SFTP: Inbound: Received RMDIR (id:${reqID})`);
-        if (!sftp.emit("RMDIR", reqID, path6)) {
+        if (!sftp.emit("RMDIR", reqID, path10)) {
           sftp.status(reqID, STATUS_CODE.OP_UNSUPPORTED);
         }
       },
       [REQUEST.REALPATH]: (sftp, payload) => {
         bufferParser.init(payload, 1);
         const reqID = bufferParser.readUInt32BE();
-        const path6 = bufferParser.readString(true);
+        const path10 = bufferParser.readString(true);
         bufferParser.clear();
-        if (path6 === void 0)
+        if (path10 === void 0)
           return doFatalSFTPError(sftp, "Malformed REALPATH packet");
         sftp._debug && sftp._debug(
           `SFTP: Inbound: Received REALPATH (id:${reqID})`
         );
-        if (!sftp.emit("REALPATH", reqID, path6)) {
+        if (!sftp.emit("REALPATH", reqID, path10)) {
           sftp.status(reqID, STATUS_CODE.OP_UNSUPPORTED);
         }
       },
       [REQUEST.STAT]: (sftp, payload) => {
         bufferParser.init(payload, 1);
         const reqID = bufferParser.readUInt32BE();
-        const path6 = bufferParser.readString(true);
+        const path10 = bufferParser.readString(true);
         bufferParser.clear();
-        if (path6 === void 0)
+        if (path10 === void 0)
           return doFatalSFTPError(sftp, "Malformed STAT packet");
         sftp._debug && sftp._debug(`SFTP: Inbound: Received STAT (id:${reqID})`);
-        if (!sftp.emit("STAT", reqID, path6)) {
+        if (!sftp.emit("STAT", reqID, path10)) {
           sftp.status(reqID, STATUS_CODE.OP_UNSUPPORTED);
         }
       },
@@ -15711,14 +15711,14 @@ var require_SFTP = __commonJS({
       [REQUEST.READLINK]: (sftp, payload) => {
         bufferParser.init(payload, 1);
         const reqID = bufferParser.readUInt32BE();
-        const path6 = bufferParser.readString(true);
+        const path10 = bufferParser.readString(true);
         bufferParser.clear();
-        if (path6 === void 0)
+        if (path10 === void 0)
           return doFatalSFTPError(sftp, "Malformed READLINK packet");
         sftp._debug && sftp._debug(
           `SFTP: Inbound: Received READLINK (id:${reqID})`
         );
-        if (!sftp.emit("READLINK", reqID, path6)) {
+        if (!sftp.emit("READLINK", reqID, path10)) {
           sftp.status(reqID, STATUS_CODE.OP_UNSUPPORTED);
         }
       },
@@ -15789,7 +15789,7 @@ var require_SFTP = __commonJS({
     function roundUpToMultipleOf8(n) {
       return n + 7 & ~7;
     }
-    function ReadStream(sftp, path6, options) {
+    function ReadStream(sftp, path10, options) {
       if (options === void 0)
         options = {};
       else if (typeof options === "string")
@@ -15803,7 +15803,7 @@ var require_SFTP = __commonJS({
       options.emitClose = false;
       options.autoDestroy = false;
       ReadableStream.call(this, options);
-      this.path = path6;
+      this.path = path10;
       this.flags = options.flags === void 0 ? "r" : options.flags;
       this.mode = options.mode === void 0 ? 438 : options.mode;
       this.start = options.start;
@@ -15934,7 +15934,7 @@ var require_SFTP = __commonJS({
       },
       configurable: true
     });
-    function WriteStream(sftp, path6, options) {
+    function WriteStream(sftp, path10, options) {
       if (options === void 0)
         options = {};
       else if (typeof options === "string")
@@ -15946,7 +15946,7 @@ var require_SFTP = __commonJS({
       options.emitClose = false;
       options.autoDestroy = false;
       WritableStream.call(this, options);
-      this.path = path6;
+      this.path = path10;
       this.flags = options.flags === void 0 ? "w" : options.flags;
       this.mode = options.mode === void 0 ? 438 : options.mode;
       this.start = options.start;
@@ -16147,15 +16147,15 @@ var require_Channel = __commonJS({
         const outgoing = channel.outgoing;
         const packetSize = outgoing.packetSize;
         const id = outgoing.id;
-        let window3 = outgoing.window;
+        let window5 = outgoing.window;
         const len = data.length;
         let p = 0;
         if (outgoing.state !== "open")
           return;
-        while (len - p > 0 && window3 > 0) {
+        while (len - p > 0 && window5 > 0) {
           let sliceLen = len - p;
-          if (sliceLen > window3)
-            sliceLen = window3;
+          if (sliceLen > window5)
+            sliceLen = window5;
           if (sliceLen > packetSize)
             sliceLen = packetSize;
           if (p === 0 && sliceLen === len)
@@ -16163,11 +16163,11 @@ var require_Channel = __commonJS({
           else
             protocol.channelExtData(id, bufferSlice(data, p, p + sliceLen), STDERR);
           p += sliceLen;
-          window3 -= sliceLen;
+          window5 -= sliceLen;
         }
-        outgoing.window = window3;
+        outgoing.window = window5;
         if (len - p > 0) {
-          if (window3 === 0)
+          if (window5 === 0)
             channel._waitWindow = true;
           if (p > 0)
             channel._chunkErr = bufferSlice(data, p, len);
@@ -16229,15 +16229,15 @@ var require_Channel = __commonJS({
         const outgoing = this.outgoing;
         const packetSize = outgoing.packetSize;
         const id = outgoing.id;
-        let window3 = outgoing.window;
+        let window5 = outgoing.window;
         const len = data.length;
         let p = 0;
         if (outgoing.state !== "open")
           return;
-        while (len - p > 0 && window3 > 0) {
+        while (len - p > 0 && window5 > 0) {
           let sliceLen = len - p;
-          if (sliceLen > window3)
-            sliceLen = window3;
+          if (sliceLen > window5)
+            sliceLen = window5;
           if (sliceLen > packetSize)
             sliceLen = packetSize;
           if (p === 0 && sliceLen === len)
@@ -16245,11 +16245,11 @@ var require_Channel = __commonJS({
           else
             protocol.channelData(id, bufferSlice(data, p, p + sliceLen));
           p += sliceLen;
-          window3 -= sliceLen;
+          window5 -= sliceLen;
         }
-        outgoing.window = window3;
+        outgoing.window = window5;
         if (len - p > 0) {
-          if (window3 === 0)
+          if (window5 === 0)
             this._waitWindow = true;
           if (p > 0)
             this._chunk = bufferSlice(data, p, len);
@@ -16628,7 +16628,7 @@ var require_client = __commonJS({
   "node_modules/ssh2/lib/client.js"(exports2, module2) {
     "use strict";
     var {
-      createHash,
+      createHash: createHash2,
       getHashes,
       randomFillSync
     } = require("crypto");
@@ -16850,7 +16850,7 @@ var require_client = __commonJS({
           }
           hostVerifier = (key, verify) => {
             if (hashAlgo)
-              key = createHash(hashAlgo).update(key).digest("hex");
+              key = createHash2(hashAlgo).update(key).digest("hex");
             const ret = hashCb(key, verify);
             if (ret !== void 0)
               verify(ret);
@@ -17915,12 +17915,12 @@ var require_client = __commonJS({
         );
         return this;
       }
-      sftp(env, cb) {
+      sftp(env3, cb) {
         if (!this._sock || !isWritable(this._sock))
           throw new Error("Not connected");
-        if (typeof env === "function") {
-          cb = env;
-          env = void 0;
+        if (typeof env3 === "function") {
+          cb = env3;
+          env3 = void 0;
         }
         openChannel(this, "sftp", (err, sftp) => {
           if (err) {
@@ -17963,8 +17963,8 @@ var require_client = __commonJS({
             sftp.on("ready", onReady).on("error", onError).on("exit", onExit).on("close", onExit);
             sftp._init();
           };
-          if (typeof env === "object" && env !== null) {
-            reqEnv(sftp, env, (err2) => {
+          if (typeof env3 === "object" && env3 !== null) {
+            reqEnv(sftp, env3, (err2) => {
               if (err2) {
                 cb(err2);
                 return;
@@ -18169,7 +18169,7 @@ var require_client = __commonJS({
       });
       chan._client._protocol.exec(chan.outgoing.id, cmd, true);
     }
-    function reqEnv(chan, env, cb) {
+    function reqEnv(chan, env3, cb) {
       const wantReply = typeof cb === "function";
       if (chan.outgoing.state !== "open") {
         if (wantReply)
@@ -18185,10 +18185,10 @@ var require_client = __commonJS({
           cb();
         });
       }
-      const keys = Object.keys(env || {});
+      const keys = Object.keys(env3 || {});
       for (let i = 0; i < keys.length; ++i) {
         const key = keys[i];
-        const val = env[key];
+        const val = env3[key];
         chan._client._protocol.env(chan.outgoing.id, key, val, wantReply);
       }
     }
@@ -20157,7 +20157,7 @@ __export(extension_exports, {
   deactivate: () => deactivate
 });
 module.exports = __toCommonJS(extension_exports);
-var vscode7 = __toESM(require("vscode"));
+var vscode11 = __toESM(require("vscode"));
 
 // src/agent.ts
 var fs = __toESM(require("node:fs"));
@@ -20170,7 +20170,7 @@ var vscode = __toESM(require("vscode"));
 
 // src/types.ts
 var SCHEME = "ssh-remote";
-var EXTENSION_VERSION = "0.2.0";
+var EXTENSION_VERSION = "0.3.0";
 
 // src/filesystem.ts
 function fileTypeOf(attrs) {
@@ -20239,20 +20239,21 @@ async function ensureRemoteDirectory(sftp, remotePath) {
   }
 }
 function promisify(sftp, method, ...args) {
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve2, reject) => {
     const fn = sftp[method];
     fn.call(sftp, ...args, (err, result) => {
       if (err) {
         reject(err);
       } else {
-        resolve(result);
+        resolve2(result);
       }
     });
   });
 }
 var SshFileSystemProvider = class {
-  constructor(manager) {
+  constructor(manager, cache) {
     this.manager = manager;
+    this.cache = cache;
   }
   emitter = new vscode.EventEmitter();
   onDidChangeFile = this.emitter.event;
@@ -20310,10 +20311,8 @@ var SshFileSystemProvider = class {
     }
   }
   async readDirectory(uri) {
-    const sftp = await this.sftpFor(uri);
     try {
-      const entries = await this.call(sftp, "readdir", uri.path);
-      return entries.filter((e) => e.filename !== "." && e.filename !== "..").map((e) => [String(e.filename), fileTypeOf(e.attrs)]);
+      return await this.cache.readDirectory(uri);
     } catch (err) {
       throw this.toError(err, uri);
     }
@@ -20322,6 +20321,8 @@ var SshFileSystemProvider = class {
     const sftp = await this.sftpFor(uri);
     try {
       await ensureRemoteDirectory(sftp, uri.path);
+      this.cache.invalidate(uri);
+      this.emitter.fire([{ type: vscode.FileChangeType.Created, uri }]);
     } catch (err) {
       throw this.toError(err, uri);
     }
@@ -20355,6 +20356,7 @@ var SshFileSystemProvider = class {
       }
       await ensureRemoteDirectory(sftp, path.posix.dirname(uri.path));
       await this.call(sftp, "writeFile", uri.path, Buffer.from(content));
+      this.cache.invalidate(uri);
       this.emitter.fire([{ type: vscode.FileChangeType.Changed, uri }]);
     } catch (err) {
       if (err instanceof vscode.FileSystemError) {
@@ -20372,6 +20374,7 @@ var SshFileSystemProvider = class {
         throw vscode.FileSystemError.NoPermissions(uri);
       }
       await this.removeRecursive(sftp, uri.path);
+      this.cache.invalidate(uri);
       this.emitter.fire([{ type: vscode.FileChangeType.Deleted, uri }]);
     } catch (err) {
       if (err instanceof vscode.FileSystemError) {
@@ -20397,6 +20400,8 @@ var SshFileSystemProvider = class {
         }
       }
       await this.call(sftp, "rename", oldUri.path, newUri.path);
+      this.cache.invalidate(oldUri);
+      this.cache.invalidate(newUri);
       this.emitter.fire([
         { type: vscode.FileChangeType.Deleted, uri: oldUri },
         { type: vscode.FileChangeType.Created, uri: newUri }
@@ -20488,7 +20493,7 @@ var RemoteAgent = class _RemoteAgent {
   async start(nodePath) {
     const client = await this.connection.ensureConnected();
     const command = this.info.kind === "node" ? `exec ${shellQuote(nodePath)} ${shellQuote(this.info.remotePath)}` : `exec /bin/sh ${shellQuote(this.info.remotePath)}`;
-    await new Promise((resolve, reject) => {
+    await new Promise((resolve2, reject) => {
       let settled = false;
       const timer = setTimeout(() => {
         if (!settled) {
@@ -20511,7 +20516,7 @@ var RemoteAgent = class _RemoteAgent {
           if (!settled && this.looksReady(buf.toString("utf8"))) {
             settled = true;
             clearTimeout(timer);
-            resolve();
+            resolve2();
           }
         });
         stream.stderr.on("data", (buf) => {
@@ -20624,14 +20629,14 @@ var RemoteAgent = class _RemoteAgent {
     if (!this.channel || this.disposed) {
       return Promise.reject(new Error("Remote agent is not running"));
     }
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve2, reject) => {
       const id = this.info.kind === "node" ? ++this.seq : 0;
       const line = typeof payload === "string" ? payload : JSON.stringify({ ...payload, id });
       const timer = setTimeout(() => {
         this.pending.delete(id);
         reject(new Error(`Remote agent request timed out after ${timeoutMs}ms`));
       }, timeoutMs);
-      this.pending.set(id, { resolve, reject, timer });
+      this.pending.set(id, { resolve: resolve2, reject, timer });
       this.channel.write(line + "\n");
     });
   }
@@ -20648,12 +20653,12 @@ var RemoteAgent = class _RemoteAgent {
       const r = await this.nextRequest({ op: "hello" }, 8e3);
       return r.data;
     }
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve2, reject) => {
       const timer = setTimeout(() => reject(new Error("Shell agent PING timed out")), 8e3);
       this.listeners.set("__ping", [(data) => {
         clearTimeout(timer);
         const parts = data.split(" ");
-        resolve({ agent: "shell", version: parts[1], pid: Number(parts[2]), cwd: "", platform: "linux", arch: "", home: "" });
+        resolve2({ agent: "shell", version: parts[1], pid: Number(parts[2]), cwd: "", platform: "linux", arch: "", home: "" });
       }]);
       this.channel?.write("PING\n");
     });
@@ -20725,12 +20730,12 @@ async function uploadFile(sftp, localPath, remotePath) {
   try {
     await promisify(sftp, "fastPut", localPath, remotePath);
   } catch {
-    await new Promise((resolve, reject) => {
+    await new Promise((resolve2, reject) => {
       const read = fs.createReadStream(localPath);
       const write = sftp.createWriteStream(remotePath);
       read.on("error", reject);
       write.on("error", reject);
-      write.on("close", resolve);
+      write.on("close", resolve2);
       read.pipe(write);
     });
   }
@@ -20794,7 +20799,7 @@ var SshConnection = class {
     }
   }
   openClient() {
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve2, reject) => {
       const client = new ssh2.Client();
       let settled = false;
       const fail = (err) => {
@@ -20807,7 +20812,7 @@ var SshConnection = class {
         settled = true;
         this.client = client;
         this.setReady(true);
-        resolve();
+        resolve2();
       });
       client.on("error", (err) => {
         this.sftpPromise = null;
@@ -20864,12 +20869,12 @@ var SshConnection = class {
   async sftp() {
     const client = await this.ensureConnected();
     if (!this.sftpPromise) {
-      this.sftpPromise = new Promise((resolve, reject) => {
+      this.sftpPromise = new Promise((resolve2, reject) => {
         client.sftp((err, sftp) => {
           if (err) {
             reject(err);
           } else {
-            resolve(sftp);
+            resolve2(sftp);
           }
         });
       }).catch((err) => {
@@ -20889,7 +20894,7 @@ var SshConnection = class {
       const assignments = Object.entries(options.env).map(([k, v]) => `${shellQuote2(k)}=${shellQuote2(v)}`).join(" ");
       fullCommand = `env ${assignments} ${fullCommand}`;
     }
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve2, reject) => {
       client.exec(fullCommand, (err, stream) => {
         if (err) {
           reject(err);
@@ -20904,7 +20909,7 @@ var SshConnection = class {
             if (timer) {
               clearTimeout(timer);
             }
-            resolve(result);
+            resolve2(result);
           }
         };
         const timer = options.timeout ? setTimeout(() => {
@@ -20937,7 +20942,7 @@ var SshConnection = class {
   }
   async shell(options = {}) {
     const client = await this.ensureConnected();
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve2, reject) => {
       client.shell(
         {
           term: options.term ?? "xterm-256color",
@@ -20949,7 +20954,7 @@ var SshConnection = class {
           if (err) {
             reject(err);
           } else {
-            resolve(stream);
+            resolve2(stream);
           }
         }
       );
@@ -21068,16 +21073,179 @@ var SshConnectionManager = class {
   }
 };
 
-// src/history.ts
+// src/folderPicker.ts
+var path5 = __toESM(require("node:path"));
+var vscode5 = __toESM(require("vscode"));
+
+// src/i18n.ts
+var fs3 = __toESM(require("node:fs"));
 var path4 = __toESM(require("node:path"));
 var vscode4 = __toESM(require("vscode"));
+var bundle = {};
+var initialized = false;
+function isChinese() {
+  return (vscode4.env.language || "en").toLowerCase().startsWith("zh");
+}
+function initI18n(extensionPath) {
+  if (initialized) {
+    return;
+  }
+  initialized = true;
+  if (!isChinese()) {
+    return;
+  }
+  const candidates = [
+    path4.join(extensionPath, "l10n", "bundle.l10n.zh-cn.json"),
+    path4.join(extensionPath, "l10n", "bundle.l10n.zh-hans.json")
+  ];
+  for (const file of candidates) {
+    try {
+      bundle = JSON.parse(fs3.readFileSync(file, "utf8"));
+      return;
+    } catch {
+    }
+  }
+}
+function t(message, ...args) {
+  let text = isChinese() ? bundle[message] ?? message : message;
+  for (let i = 0; i < args.length; i++) {
+    text = text.replace(new RegExp("\\{" + i + "\\}", "g"), String(args[i]));
+  }
+  return text;
+}
+
+// src/folderPicker.ts
+function normalizePath(input) {
+  const trimmed = input.trim() || "/";
+  const value = trimmed.startsWith("/") ? trimmed : "/" + trimmed;
+  return path5.posix.normalize(value);
+}
+async function pickRemoteFolder(conn, initialPath, recent = []) {
+  const sftp = await conn.sftp();
+  return new Promise((resolve2) => {
+    const qp = vscode5.window.createQuickPick();
+    qp.placeholder = t("Enter a remote path or select a folder below (updates as you type)");
+    qp.value = normalizePath(initialPath || `/home/${conn.config.username}`);
+    qp.matchOnDescription = true;
+    qp.ignoreFocusOut = true;
+    qp.show();
+    let timer;
+    let generation = 0;
+    let suppress = false;
+    let selected;
+    let done = false;
+    const finish = (value) => {
+      if (done) return;
+      done = true;
+      if (timer) clearTimeout(timer);
+      selected = value;
+      qp.hide();
+      qp.dispose();
+      resolve2(value);
+    };
+    const refresh = async (rawValue) => {
+      const gen = ++generation;
+      const input = rawValue.trim() || "/";
+      const endsWithSlash = input.endsWith("/");
+      const dir = normalizePath(endsWithSlash ? input : path5.posix.dirname(input));
+      qp.busy = true;
+      try {
+        const entries = await promisify(sftp, "readdir", dir);
+        const dirs = [];
+        for (const entry of entries) {
+          if (entry.filename === "." || entry.filename === "..") continue;
+          const mode = entry.attrs.mode ?? 0;
+          let isDir = (mode & 61440) === 16384;
+          if ((mode & 61440) === 40960) {
+            try {
+              const st = await promisify(sftp, "stat", path5.posix.join(dir, String(entry.filename)));
+              isDir = (st.mode ?? 0) & 16384 ? true : false;
+            } catch {
+              isDir = false;
+            }
+          }
+          if (!isDir) continue;
+          const full = path5.posix.join(dir, String(entry.filename));
+          dirs.push({
+            itemKind: "directory",
+            label: `${entry.filename}/`,
+            description: full,
+            remotePath: full
+          });
+        }
+        dirs.sort((a, b) => a.label.localeCompare(b.label, void 0, { numeric: true }));
+        const items = [];
+        if (dir !== "/") {
+          items.push({
+            itemKind: "parent",
+            label: "..",
+            description: path5.posix.dirname(dir),
+            remotePath: path5.posix.dirname(dir)
+          });
+        }
+        items.push(...dirs);
+        items.push({
+          itemKind: "use",
+          label: t("Use this path: {0}", input),
+          description: recent.includes(dir) ? t("Recent folder") : "",
+          remotePath: normalizePath(input)
+        });
+        if (gen === generation) {
+          qp.items = items;
+        }
+      } catch (err) {
+        if (gen === generation) {
+          const message = err instanceof Error ? err.message : String(err);
+          qp.items = [
+            {
+              itemKind: "use",
+              label: t("Use this path: {0}", input),
+              description: t("Cannot list directory: {0}", message),
+              remotePath: normalizePath(input)
+            }
+          ];
+        }
+      } finally {
+        if (gen === generation) {
+          qp.busy = false;
+        }
+      }
+    };
+    qp.onDidChangeValue((value) => {
+      if (suppress) return;
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => void refresh(value), 120);
+    });
+    qp.onDidAccept(() => {
+      const active = qp.activeItems[0] ?? qp.selectedItems[0];
+      if (!active) {
+        finish(normalizePath(qp.value));
+        return;
+      }
+      if (active.itemKind === "use") {
+        finish(active.remotePath);
+        return;
+      }
+      suppress = true;
+      qp.value = active.remotePath + "/";
+      suppress = false;
+      void refresh(qp.value);
+    });
+    qp.onDidHide(() => finish(selected));
+    void refresh(qp.value);
+  });
+}
+
+// src/history.ts
+var path6 = __toESM(require("node:path"));
+var vscode6 = __toESM(require("vscode"));
 var STORAGE_KEY = "sshBridge.recentFolders";
 var MAX_PER_HOST = 20;
 var FolderHistoryStore = class {
   constructor(state) {
     this.state = state;
   }
-  emitter = new vscode4.EventEmitter();
+  emitter = new vscode6.EventEmitter();
   onDidChange = this.emitter.event;
   all() {
     return this.state.get(STORAGE_KEY, {});
@@ -21086,7 +21254,7 @@ var FolderHistoryStore = class {
     return this.all()[host] || [];
   }
   async record(host, remotePath) {
-    const normalized = path4.posix.normalize(remotePath || "/");
+    const normalized = path6.posix.normalize(remotePath || "/");
     const data = this.all();
     const current = (data[host] || []).filter((p) => p !== normalized);
     current.unshift(normalized);
@@ -21112,35 +21280,35 @@ var FolderHistoryStore = class {
 };
 
 // src/hostsTree.ts
-var path5 = __toESM(require("node:path"));
-var vscode5 = __toESM(require("vscode"));
-var RecentFolderItem = class extends vscode5.TreeItem {
+var path7 = __toESM(require("node:path"));
+var vscode7 = __toESM(require("vscode"));
+var RecentFolderItem = class extends vscode7.TreeItem {
   constructor(connection, remotePath) {
-    super(path5.posix.basename(remotePath) || remotePath, vscode5.TreeItemCollapsibleState.None);
+    super(path7.posix.basename(remotePath) || remotePath, vscode7.TreeItemCollapsibleState.None);
     this.connection = connection;
     this.remotePath = remotePath;
     this.description = remotePath;
     this.tooltip = `${connection.config.name}: ${remotePath}
-Click to open directly`;
+${t("Click to open directly")}`;
     this.contextValue = "sshBridge.recentFolder";
-    this.iconPath = new vscode5.ThemeIcon("folder");
+    this.iconPath = new vscode7.ThemeIcon("folder");
     this.command = {
       command: "sshBridge.openRecentFolder",
-      title: "Open Remote Folder",
+      title: t("Open Remote Folder"),
       arguments: [connection.config.name, remotePath]
     };
   }
 };
-var ActionItem = class extends vscode5.TreeItem {
+var ActionItem = class extends vscode7.TreeItem {
   constructor(connection, action) {
     super(
-      action === "addFolder" ? "Add Folder..." : action === "terminal" ? "Open Remote Terminal" : action === "runCommand" ? "Run Command..." : "Inspect Remote Environment",
-      vscode5.TreeItemCollapsibleState.None
+      action === "addFolder" ? t("Add Folder...") : action === "terminal" ? t("Open Remote Terminal") : action === "runCommand" ? t("Run Command...") : t("Inspect Remote Environment"),
+      vscode7.TreeItemCollapsibleState.None
     );
     this.connection = connection;
     this.action = action;
     this.contextValue = "sshBridge.action";
-    this.iconPath = new vscode5.ThemeIcon(
+    this.iconPath = new vscode7.ThemeIcon(
       action === "addFolder" ? "folder-add" : action === "runCommand" ? "terminal" : action === "probe" ? "info" : "split-horizontal"
     );
     const commandMap = {
@@ -21156,22 +21324,22 @@ var ActionItem = class extends vscode5.TreeItem {
     };
   }
 };
-var HostItem = class extends vscode5.TreeItem {
+var HostItem = class extends vscode7.TreeItem {
   constructor(connection, history) {
-    super(connection.config.name, vscode5.TreeItemCollapsibleState.Expanded);
+    super(connection.config.name, vscode7.TreeItemCollapsibleState.Expanded);
     this.connection = connection;
     this.history = history;
     const cfg = connection.config;
     this.description = `${cfg.username}@${cfg.host}:${cfg.port ?? 22}`;
-    this.tooltip = `${cfg.name} \u2014 ${cfg.username}@${cfg.host}:${cfg.port ?? 22} (${connection.isConnected ? "connected" : "disconnected"})`;
+    this.tooltip = `${cfg.name} \u2014 ${cfg.username}@${cfg.host}:${cfg.port ?? 22} (${connection.isConnected ? t("connected") : t("disconnected")})`;
     this.contextValue = "sshBridge.host";
-    this.iconPath = new vscode5.ThemeIcon(
+    this.iconPath = new vscode7.ThemeIcon(
       connection.isConnected ? "vm-connect" : "server",
-      new vscode5.ThemeColor(connection.isConnected ? "testing.iconPassed" : "foreground")
+      new vscode7.ThemeColor(connection.isConnected ? "testing.iconPassed" : "foreground")
     );
     this.command = {
       command: "sshBridge.connect",
-      title: "Connect",
+      title: t("Connect"),
       arguments: [this]
     };
   }
@@ -21195,7 +21363,7 @@ var HostsTreeDataProvider = class {
       history.onDidChange(() => this.refresh())
     );
   }
-  emitter = new vscode5.EventEmitter();
+  emitter = new vscode7.EventEmitter();
   onDidChangeTreeData = this.emitter.event;
   subscriptions = [];
   refresh() {
@@ -21218,15 +21386,260 @@ var HostsTreeDataProvider = class {
   }
 };
 
+// src/sshfs.ts
+var import_node_child_process = require("node:child_process");
+var crypto = __toESM(require("node:crypto"));
+var fs4 = __toESM(require("node:fs"));
+var os2 = __toESM(require("node:os"));
+var path8 = __toESM(require("node:path"));
+function shellQuote3(value) {
+  return "'" + value.replace(/'/g, "'\\''") + "'";
+}
+function expandHome2(p) {
+  if (p === "~" || p.startsWith("~/")) {
+    return path8.join(os2.homedir(), p.slice(1));
+  }
+  return p;
+}
+function safeSegment(value) {
+  return value.replace(/[^a-zA-Z0-9._-]+/g, "_").slice(0, 48) || "host";
+}
+function readMounts() {
+  try {
+    return fs4.readFileSync("/proc/mounts", "utf8").split("\n");
+  } catch {
+    return [];
+  }
+}
+var SshfsManager = class {
+  constructor(manager, extensionPath) {
+    this.manager = manager;
+    this.extensionPath = extensionPath;
+  }
+  mounts = /* @__PURE__ */ new Map();
+  binaryPath = null;
+  askpassPath = null;
+  preparing = null;
+  /** Offline preparation: use system sshfs if present, otherwise unpack the bundled amd64 binary. */
+  async prepare() {
+    if (this.preparing) {
+      return this.preparing;
+    }
+    this.preparing = this.doPrepare();
+    return this.preparing;
+  }
+  async doPrepare() {
+    if (process.platform !== "linux") {
+      return null;
+    }
+    const check = (bin) => {
+      try {
+        return fs4.statSync(bin).isFile() && (fs4.statSync(bin).mode & 73) !== 0;
+      } catch {
+        return false;
+      }
+    };
+    const system = (0, import_node_child_process.spawnSync)("sh", ["-c", "command -v sshfs"], { encoding: "utf8" });
+    if (system.status === 0 && system.stdout.trim()) {
+      this.binaryPath = system.stdout.trim();
+    } else {
+      const bundled = path8.join(this.extensionPath, "bin", "sshfs-linux-amd64");
+      if (process.arch !== "x64" || !fs4.existsSync(bundled)) {
+        return null;
+      }
+      const targetDir = path8.join(os2.homedir(), ".vscode-server", "bridge", EXTENSION_VERSION, "bin");
+      fs4.mkdirSync(targetDir, { recursive: true });
+      const target = path8.join(targetDir, "sshfs");
+      fs4.copyFileSync(bundled, target);
+      fs4.chmodSync(target, 493);
+      this.binaryPath = target;
+    }
+    const helperDir = path8.join(os2.homedir(), ".vscode-server", "bridge", EXTENSION_VERSION, "bin");
+    fs4.mkdirSync(helperDir, { recursive: true });
+    const helper = path8.join(helperDir, "askpass.sh");
+    fs4.writeFileSync(helper, `#!/bin/sh
+printf '%s\\n' "$SSH_BRIDGE_PASSWORD"
+`, { mode: 448 });
+    fs4.chmodSync(helper, 448);
+    this.askpassPath = helper;
+    return this.binaryPath;
+  }
+  mountPointFor(hostName, remotePath) {
+    const cfg = this.manager.get(hostName).config;
+    const key = `${cfg.host}:${cfg.port ?? 22}:${remotePath}`;
+    const hash = crypto.createHash("sha1").update(key).digest("hex").slice(0, 12);
+    return path8.join(
+      os2.homedir(),
+      ".vscode-server",
+      "bridge",
+      "mounts",
+      safeSegment(hostName),
+      hash
+    );
+  }
+  isMounted(mountPoint) {
+    const norm = path8.resolve(mountPoint);
+    return readMounts().some((line) => {
+      const parts = line.split(/\s+/);
+      return parts.length >= 3 && path8.resolve(parts[1]) === norm && parts[2].startsWith("fuse");
+    });
+  }
+  mountedSource(mountPoint) {
+    const norm = path8.resolve(mountPoint);
+    for (const line of readMounts()) {
+      const parts = line.split(/\s+/);
+      if (parts.length >= 3 && path8.resolve(parts[1]) === norm) {
+        return parts[0];
+      }
+    }
+    return void 0;
+  }
+  listMounts() {
+    for (const [key, info] of Array.from(this.mounts.entries())) {
+      if (!this.isMounted(info.mountPoint)) {
+        this.mounts.delete(key);
+      }
+    }
+    return Array.from(this.mounts.values());
+  }
+  async unmount(mountPoint) {
+    if (!this.isMounted(mountPoint)) {
+      for (const [key, info] of Array.from(this.mounts.entries())) {
+        if (info.mountPoint === mountPoint) {
+          this.mounts.delete(key);
+        }
+      }
+      return;
+    }
+    const result = (0, import_node_child_process.spawnSync)("fusermount3", ["-u", mountPoint], { encoding: "utf8" });
+    if (result.status !== 0) {
+      const fallback = (0, import_node_child_process.spawnSync)("fusermount", ["-u", mountPoint], { encoding: "utf8" });
+      if (fallback.status !== 0) {
+        throw new Error(t("Failed to unmount {0}: {1}", mountPoint, fallback.stderr || result.stderr || ""));
+      }
+    }
+    for (const [key, info] of Array.from(this.mounts.entries())) {
+      if (info.mountPoint === mountPoint) {
+        this.mounts.delete(key);
+      }
+    }
+  }
+  async unmountAll() {
+    for (const info of this.listMounts()) {
+      await this.unmount(info.mountPoint);
+    }
+  }
+  async mount(hostName, remotePath) {
+    const conn = this.manager.get(hostName);
+    await conn.connect();
+    const cfg = conn.config;
+    const binary = await this.prepare();
+    if (!binary) {
+      throw new Error(t("Offline sshfs is unavailable on this host (requires Linux x64 and FUSE)."));
+    }
+    const mountPoint = this.mountPointFor(hostName, remotePath);
+    const expectedSource = `${cfg.username}@${cfg.host}:${remotePath}`;
+    if (this.isMounted(mountPoint)) {
+      const source = this.mountedSource(mountPoint) ?? "";
+      if (source.includes(`${cfg.host}:`) || source.includes(remotePath)) {
+        this.mounts.set(mountPoint, { hostName, remotePath, mountPoint });
+        return mountPoint;
+      }
+      await this.unmount(mountPoint);
+    }
+    fs4.mkdirSync(mountPoint, { recursive: true });
+    const sshArgs = [
+      "-o",
+      "StrictHostKeyChecking=no",
+      "-o",
+      "UserKnownHostsFile=/dev/null",
+      "-o",
+      "ConnectTimeout=15",
+      "-o",
+      "ServerAliveInterval=15",
+      "-o",
+      "ServerAliveCountMax=3"
+    ];
+    if (cfg.port && cfg.port !== 22) {
+      sshArgs.push("-p", String(cfg.port));
+    }
+    if (cfg.privateKeyPath) {
+      sshArgs.push("-i", shellQuote3(expandHome2(cfg.privateKeyPath)), "-o", "IdentitiesOnly=yes", "-o", "BatchMode=yes");
+    }
+    const sshCommand = ["ssh", ...sshArgs].join(" ");
+    const args = [
+      "-o",
+      `ssh_command=${sshCommand}`,
+      "-o",
+      "reconnect",
+      "-o",
+      "ServerAliveInterval=15",
+      "-o",
+      "ServerAliveCountMax=3",
+      "-o",
+      `uid=${process.getuid?.() ?? 1e3}`,
+      "-o",
+      `gid=${process.getgid?.() ?? 1e3}`,
+      "-o",
+      "cache=yes",
+      "-o",
+      "kernel_cache",
+      "-o",
+      "entry_timeout=30",
+      "-o",
+      "attr_timeout=30",
+      expectedSource,
+      mountPoint
+    ];
+    const env3 = { ...process.env };
+    let usePassword = false;
+    if (cfg.password) {
+      usePassword = true;
+      env3.SSH_BRIDGE_PASSWORD = cfg.password;
+      env3.SSH_ASKPASS = this.askpassPath ?? "";
+      env3.SSH_ASKPASS_REQUIRE = "force";
+      env3.DISPLAY = env3.DISPLAY || ":0";
+    }
+    const stderr = [];
+    const child = (0, import_node_child_process.spawn)(binary, args, {
+      env: env3,
+      stdio: ["ignore", "ignore", "pipe"],
+      detached: true
+    });
+    child.stderr?.on("data", (chunk) => stderr.push(chunk.toString("utf8")));
+    child.unref();
+    const deadline = Date.now() + 1e4;
+    while (Date.now() < deadline) {
+      if (this.isMounted(mountPoint)) {
+        this.mounts.set(mountPoint, { hostName, remotePath, mountPoint });
+        return mountPoint;
+      }
+      if (child.exitCode !== null && child.exitCode !== 0) {
+        throw new Error(t("sshfs mount failed: {0}", stderr.join("").trim() || `exit ${child.exitCode}`));
+      }
+      await new Promise((resolve2) => setTimeout(resolve2, 120));
+    }
+    throw new Error(
+      t(
+        "sshfs mount timed out for {0}: {1}",
+        expectedSource,
+        stderr.join("").trim() || (usePassword ? "check password and FUSE availability" : "check FUSE availability")
+      )
+    );
+  }
+  dispose() {
+  }
+};
+
 // src/terminal.ts
-var vscode6 = __toESM(require("vscode"));
+var vscode8 = __toESM(require("vscode"));
 var SshPseudoterminal = class {
   constructor(connection, startupCommand) {
     this.connection = connection;
     this.startupCommand = startupCommand;
   }
-  writeEmitter = new vscode6.EventEmitter();
-  closeEmitter = new vscode6.EventEmitter();
+  writeEmitter = new vscode8.EventEmitter();
+  closeEmitter = new vscode8.EventEmitter();
   onDidWrite = this.writeEmitter.event;
   onDidClose = this.closeEmitter.event;
   channel = null;
@@ -21293,12 +21706,263 @@ var SshPseudoterminal = class {
   }
 };
 
+// src/terminalTakeover.ts
+var vscode9 = __toESM(require("vscode"));
+function shellQuote4(value) {
+  return "'" + value.replace(/'/g, "'\\''") + "'";
+}
+var TerminalTakeover = class {
+  constructor(openRemoteTerminal) {
+    this.openRemoteTerminal = openRemoteTerminal;
+  }
+  remoteTerminal;
+  disposables = [];
+  hostName;
+  get autoEnabled() {
+    return vscode9.workspace.getConfiguration("sshBridge").get("terminal.autoTakeover", true);
+  }
+  get takeoverNew() {
+    return vscode9.workspace.getConfiguration("sshBridge").get("terminal.takeoverNewTerminals", true);
+  }
+  isBridgeTerminal(term) {
+    return term === this.remoteTerminal || term.name.startsWith("SSH: ");
+  }
+  installListeners() {
+    this.disposables.push(
+      vscode9.window.onDidOpenTerminal((term) => {
+        if (!this.autoEnabled || !this.takeoverNew || this.isBridgeTerminal(term)) {
+          return;
+        }
+        setTimeout(() => {
+          if (!term.exitStatus) {
+            term.dispose();
+          }
+          this.remoteTerminal?.show();
+        }, 40);
+      }),
+      vscode9.window.onDidCloseTerminal((term) => {
+        if (term === this.remoteTerminal) {
+          this.remoteTerminal = void 0;
+        }
+      })
+    );
+  }
+  async takeOver(host, cwd) {
+    const term = await this.openRemoteTerminal(host, cwd);
+    this.remoteTerminal = term;
+    this.hostName = host;
+    for (const existing of vscode9.window.terminals) {
+      if (existing !== term && !this.isBridgeTerminal(existing)) {
+        existing.dispose();
+      }
+    }
+    term.show();
+    return term;
+  }
+  changeDirectory(cwd) {
+    if (this.remoteTerminal && this.remoteTerminal.exitStatus === void 0) {
+      this.remoteTerminal.sendText(`cd ${shellQuote4(cwd)}`, true);
+    }
+  }
+  get currentHost() {
+    return this.hostName;
+  }
+  get isActive() {
+    return this.remoteTerminal !== void 0 && this.remoteTerminal.exitStatus === void 0;
+  }
+  dispose() {
+    for (const sub of this.disposables) {
+      sub.dispose();
+    }
+  }
+};
+
+// src/treeCache.ts
+var path9 = __toESM(require("node:path"));
+var vscode10 = __toESM(require("vscode"));
+function fileTypeOf2(attrs) {
+  const mode = attrs.mode ?? 0;
+  const kind = mode & 61440;
+  if (kind === 16384) {
+    return vscode10.FileType.Directory;
+  }
+  if (kind === 40960) {
+    return vscode10.FileType.SymbolicLink;
+  }
+  if (kind === 32768) {
+    return vscode10.FileType.File;
+  }
+  return vscode10.FileType.Unknown;
+}
+function keyOf(uri) {
+  return `${uri.authority}:${path9.posix.normalize(uri.path)}`;
+}
+var RemoteTreeCache = class {
+  constructor(manager) {
+    this.manager = manager;
+  }
+  cache = /* @__PURE__ */ new Map();
+  inflight = /* @__PURE__ */ new Map();
+  queue = [];
+  queued = /* @__PURE__ */ new Set();
+  backgroundRunning = false;
+  disposed = false;
+  lastForegroundAt = 0;
+  warmed = 0;
+  get ttl() {
+    return vscode10.workspace.getConfiguration("sshBridge").get("treePrefetch.ttl", 90) * 1e3;
+  }
+  get maxDirectories() {
+    return vscode10.workspace.getConfiguration("sshBridge").get("treePrefetch.maxDirectories", 600);
+  }
+  get maxDepth() {
+    return vscode10.workspace.getConfiguration("sshBridge").get("treePrefetch.maxDepth", 8);
+  }
+  get enabled() {
+    return vscode10.workspace.getConfiguration("sshBridge").get("treePrefetch.enabled", true);
+  }
+  async fetch(uri) {
+    const sftp = await this.manager.get(uri.authority).sftp();
+    const entries = await promisify(sftp, "readdir", uri.path);
+    return entries.filter((e) => e.filename !== "." && e.filename !== "..").map((e) => [String(e.filename), fileTypeOf2(e.attrs)]);
+  }
+  load(uri) {
+    const key = keyOf(uri);
+    const hit = this.inflight.get(key);
+    if (hit) {
+      return hit;
+    }
+    const promise = this.fetch(uri).finally(() => {
+      this.inflight.delete(key);
+    });
+    this.inflight.set(key, promise);
+    return promise;
+  }
+  /** Explorer entry point: foreground priority. */
+  async readDirectory(uri) {
+    this.lastForegroundAt = Date.now();
+    const key = keyOf(uri);
+    const cached = this.cache.get(key);
+    if (cached && Date.now() - cached.at < this.ttl) {
+      return cached.entries;
+    }
+    const entries = await this.load(uri);
+    this.cache.set(key, { entries, at: Date.now() });
+    if (this.enabled) {
+      for (const [name, type] of entries) {
+        if (type === vscode10.FileType.Directory) {
+          this.enqueue(vscode10.Uri.from({ scheme: SCHEME, authority: uri.authority, path: path9.posix.join(uri.path, name) }), 1);
+        }
+      }
+    }
+    return entries;
+  }
+  invalidate(uri) {
+    let current = path9.posix.normalize(uri.path);
+    while (true) {
+      this.cache.delete(`${uri.authority}:${current}`);
+      const parent = path9.posix.dirname(current);
+      if (parent === current || parent === "/") {
+        this.cache.delete(`${uri.authority}:/`);
+        break;
+      }
+      current = parent;
+    }
+    this.enqueue(uri, 0);
+  }
+  prefetchRoots(uris) {
+    if (!this.enabled) {
+      return;
+    }
+    for (const uri of uris) {
+      if (uri.scheme === SCHEME) {
+        this.enqueue(uri, 0);
+      }
+    }
+  }
+  enqueue(uri, depth) {
+    if (!this.enabled || this.disposed || depth > this.maxDepth) {
+      return;
+    }
+    const key = keyOf(uri);
+    if (this.queued.has(key)) {
+      return;
+    }
+    const cached = this.cache.get(key);
+    if (cached && Date.now() - cached.at < this.ttl) {
+      return;
+    }
+    this.queued.add(key);
+    this.queue.push({ uri, depth });
+    this.kick();
+  }
+  kick() {
+    if (this.backgroundRunning || this.disposed) {
+      return;
+    }
+    this.backgroundRunning = true;
+    void this.loop();
+  }
+  async loop() {
+    try {
+      let processed = 0;
+      while (!this.disposed && this.queue.length > 0 && this.warmed < this.maxDirectories) {
+        const idle = Date.now() - this.lastForegroundAt;
+        if (idle < 250) {
+          await new Promise((resolve2) => setTimeout(resolve2, 250 - idle));
+          continue;
+        }
+        const task = this.queue.shift();
+        this.queued.delete(keyOf(task.uri));
+        try {
+          const entries = await this.load(task.uri);
+          this.cache.set(keyOf(task.uri), { entries, at: Date.now() });
+          this.warmed++;
+          for (const [name, type] of entries) {
+            if (type === vscode10.FileType.Directory && task.depth + 1 <= this.maxDepth) {
+              const child = vscode10.Uri.from({
+                scheme: SCHEME,
+                authority: task.uri.authority,
+                path: path9.posix.join(task.uri.path, name)
+              });
+              const childKey = keyOf(child);
+              if (!this.queued.has(childKey) && !this.cache.has(childKey)) {
+                this.queued.add(childKey);
+                this.queue.push({ uri: child, depth: task.depth + 1 });
+              }
+            }
+          }
+        } catch {
+        }
+        processed++;
+        if (processed % 4 === 0) {
+          await new Promise((resolve2) => setTimeout(resolve2, 40));
+        }
+      }
+    } finally {
+      this.backgroundRunning = false;
+      if (this.queue.length > 0 && this.warmed < this.maxDirectories && !this.disposed) {
+        this.kick();
+      }
+    }
+  }
+  stats() {
+    return { cached: this.cache.size, queued: this.queue.length, warmed: this.warmed };
+  }
+  dispose() {
+    this.disposed = true;
+    this.cache.clear();
+    this.queue.length = 0;
+    this.queued.clear();
+  }
+};
+
 // src/extension.ts
 function remotePathOf(input) {
   const value = input.trim() || "/";
   return value.startsWith("/") ? value : "/" + value;
 }
-function shellQuote3(value) {
+function shellQuote5(value) {
   return "'" + value.replace(/'/g, "'\\''") + "'";
 }
 function hostNameOf(arg) {
@@ -21314,13 +21978,13 @@ function hostNameOf(arg) {
   return void 0;
 }
 function configuredConnections() {
-  return vscode7.workspace.getConfiguration("sshBridge").get("connections", []);
+  return vscode11.workspace.getConfiguration("sshBridge").get("connections", []);
 }
 async function saveConnections(configs) {
-  await vscode7.workspace.getConfiguration("sshBridge").update("connections", configs, vscode7.ConfigurationTarget.Global);
+  await vscode11.workspace.getConfiguration("sshBridge").update("connections", configs, vscode11.ConfigurationTarget.Global);
 }
 async function promptLine(prompt, value, password = false) {
-  return vscode7.window.showInputBox({ prompt, value, password, ignoreFocusOut: true });
+  return vscode11.window.showInputBox({ prompt, value, password, ignoreFocusOut: true });
 }
 async function pickConnection(manager, preferred) {
   if (preferred && manager.has(preferred)) {
@@ -21333,44 +21997,44 @@ async function pickConnection(manager, preferred) {
   const items = list.map((conn) => ({
     label: conn.config.name,
     description: `${conn.config.username}@${conn.config.host}:${conn.config.port ?? 22}`,
-    detail: conn.isConnected ? "\u25CF connected" : "\u25CB disconnected",
+    detail: conn.isConnected ? t("\u25CF connected") : t("\u25CB disconnected"),
     conn
   }));
-  const picked = await vscode7.window.showQuickPick(items, {
-    placeHolder: "Select an SSH host",
+  const picked = await vscode11.window.showQuickPick(items, {
+    placeHolder: t("Select an SSH host"),
     ignoreFocusOut: true
   });
   if (!picked) {
-    throw new Error("No SSH host selected");
+    throw new Error(t("No SSH host selected"));
   }
   return picked.conn;
 }
 async function addHostFlow(manager) {
-  const name = await promptLine("Host display name (e.g. dev-server)");
-  if (!name) throw new Error("Host name is required");
-  const host = await promptLine("IP address or hostname");
-  if (!host) throw new Error("Host address is required");
-  const portStr = await promptLine("SSH port", "22");
+  const name = await promptLine(t("Host display name (e.g. dev-server)"));
+  if (!name) throw new Error(t("Host name is required"));
+  const host = await promptLine(t("IP address or hostname"));
+  if (!host) throw new Error(t("Host address is required"));
+  const portStr = await promptLine(t("SSH port"), "22");
   const port = Number(portStr || "22");
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
-    throw new Error("Invalid SSH port");
+    throw new Error(t("Invalid SSH port"));
   }
-  const username = await promptLine("SSH username", "user");
-  if (!username) throw new Error("Username is required");
-  const auth = await vscode7.window.showQuickPick(
+  const username = await promptLine(t("SSH username"), "user");
+  if (!username) throw new Error(t("Username is required"));
+  const auth = await vscode11.window.showQuickPick(
     [
-      { label: "Password", description: "Save password in code-server user settings" },
-      { label: "Private Key", description: "Use an OpenSSH key path on the code-server host" }
+      { label: t("Password"), description: t("Save password in code-server user settings") },
+      { label: t("Private Key"), description: t("Use an OpenSSH key path on the code-server host") }
     ],
-    { placeHolder: "Authentication method", ignoreFocusOut: true }
+    { placeHolder: t("Authentication method"), ignoreFocusOut: true }
   );
-  if (!auth) throw new Error("Authentication method is required");
+  if (!auth) throw new Error(t("Authentication method is required"));
   const cfg = { name, host, port, username };
-  if (auth.label === "Password") {
-    cfg.password = await promptLine("SSH password", void 0, true);
+  if (auth.label === t("Password")) {
+    cfg.password = await promptLine(t("SSH password"), void 0, true);
   } else {
-    cfg.privateKeyPath = await promptLine("Private key path", "~/.ssh/id_rsa");
-    cfg.passphrase = await promptLine("Key passphrase (optional)", void 0, true);
+    cfg.privateKeyPath = await promptLine(t("Private key path"), "~/.ssh/id_rsa");
+    cfg.passphrase = await promptLine(t("Key passphrase (optional)"), void 0, true);
   }
   const configs = configuredConnections().filter((c) => c.name !== name);
   configs.push(cfg);
@@ -21378,42 +22042,48 @@ async function addHostFlow(manager) {
   return manager.register(cfg);
 }
 function apiDocsHtml() {
+  const zh = vscode11.env.language.toLowerCase().startsWith("zh");
   return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>SSH Bridge API</title>
+<html lang="${zh ? "zh-CN" : "en"}"><head><meta charset="utf-8"><title>${t("SSH Bridge API")}</title>
 <style>
 body{font-family:var(--vscode-font-family);color:var(--vscode-foreground);padding:20px;line-height:1.6;max-width:920px}
 code,pre{font-family:var(--vscode-editor-font-family);background:var(--vscode-textCodeBlock-background)}
 pre{padding:12px;border-radius:6px;overflow:auto}
 h2{border-bottom:1px solid var(--vscode-panel-border);padding-bottom:6px}
 </style></head><body>
-<h1>Code-Server SSH Bridge ${EXTENSION_VERSION}</h1>
-<p>Extension ID: <code>hslab.codeserver-ssh-bridge</code> \xB7 URI scheme: <code>${SCHEME}://&lt;host&gt;/&lt;abs-path&gt;</code></p>
-<h2>Offline remote agent</h2>
-<p>The Node/Shell agent is bundled inside this VSIX. On first connect it is uploaded over SFTP to <code>~/.vscode-server/bridge/${EXTENSION_VERSION}/</code>; the remote host never downloads anything from the internet.</p>
-<h2>Call the remote environment from another extension</h2>
+<h1>${t("Code-Server SSH Bridge")} ${EXTENSION_VERSION}</h1>
+<p>${t("Extension ID:")} <code>hslab.codeserver-ssh-bridge</code> \xB7 ${t("Virtual FS URI:")} <code>${SCHEME}://&lt;host&gt;/&lt;abs-path&gt;</code></p>
+<h2>${t("Offline remote agent and SSHFS mount")}</h2>
+<p>${t("The bundled agent is uploaded over SFTP to")} <code>~/.vscode-server/bridge/${EXTENSION_VERSION}/</code>. ${t("The bundled offline sshfs binary unpacks on the code-server host and mounts remote folders as local file:// workspaces, so all extensions (including Python Environments) work natively. The remote host never downloads anything.")}</p>
+<h2>${t("Call the remote environment from another extension")}</h2>
 <pre>const ext = vscode.extensions.getExtension('hslab.codeserver-ssh-bridge');
 const api = await ext.activate();
 
 const res = await api.execute('local-vm', 'python3 /opt/app/train.py', { cwd: '/opt/app' });
 const probe = await api.probeEnvironment('local-vm');
+const mountPoint = await api.mountRemoteFolder('local-vm', '/home/user/project');
 const uri = api.buildUri('local-vm', '/tmp/hello.txt');
 const bytes = await vscode.workspace.fs.readFile(uri);</pre>
-<h2>Recent folders</h2>
+<h2>${t("Recent folders")}</h2>
 <pre>api.getRecentFolders('local-vm');
 await api.recordRecentFolder('local-vm', '/home/user/project');
 await api.openRemoteFolder('local-vm', '/home/user/project');</pre>
 </body></html>`;
 }
 function activate(context) {
-  const output = vscode7.window.createOutputChannel("SSH Bridge");
+  initI18n(context.extensionPath);
+  const output = vscode11.window.createOutputChannel(t("SSH Bridge"));
   context.subscriptions.push(output);
   const manager = new SshConnectionManager();
   const history = new FolderHistoryStore(context.globalState);
-  context.subscriptions.push(manager, history);
-  const fsProvider = new SshFileSystemProvider(manager);
+  const treeCache = new RemoteTreeCache(manager);
+  const sshfs = new SshfsManager(manager, context.extensionPath);
+  context.subscriptions.push(manager, history, treeCache, sshfs);
+  const fsProvider = new SshFileSystemProvider(manager, treeCache);
   const agents = /* @__PURE__ */ new Map();
+  const agentPending = /* @__PURE__ */ new Map();
   context.subscriptions.push(
-    vscode7.workspace.registerFileSystemProvider(SCHEME, fsProvider, {
+    vscode11.workspace.registerFileSystemProvider(SCHEME, fsProvider, {
       isCaseSensitive: true,
       isReadonly: false
     })
@@ -21421,69 +22091,108 @@ function activate(context) {
   const treeProvider = new HostsTreeDataProvider(manager, history);
   context.subscriptions.push(
     treeProvider,
-    vscode7.window.registerTreeDataProvider("sshBridge.hosts", treeProvider)
+    vscode11.window.registerTreeDataProvider("sshBridge.hosts", treeProvider)
   );
-  const getStartupCommand = () => vscode7.workspace.getConfiguration("sshBridge").get("defaultShell") || void 0;
-  const agentEnabled = () => vscode7.workspace.getConfiguration("sshBridge").get("agent.enabled", true);
+  const getStartupCommand = () => vscode11.workspace.getConfiguration("sshBridge").get("defaultShell") || void 0;
+  const agentEnabled = () => vscode11.workspace.getConfiguration("sshBridge").get("agent.enabled", true);
+  const sshfsEnabled = () => vscode11.workspace.getConfiguration("sshBridge").get("sshfs.enabled", true);
   const getAgent = async (conn) => {
     if (!agentEnabled()) {
       return null;
     }
-    const existing = agents.get(conn.config.name);
+    const name = conn.config.name;
+    const existing = agents.get(name);
     if (existing && existing.isAlive && existing.info.version === EXTENSION_VERSION) {
       return existing;
     }
+    const pending = agentPending.get(name);
+    if (pending) {
+      return pending;
+    }
     if (existing) {
       existing.dispose();
-      agents.delete(conn.config.name);
+      agents.delete(name);
     }
-    const agent = await RemoteAgent.install(conn, context.extensionPath, EXTENSION_VERSION);
-    agents.set(conn.config.name, agent);
-    output.appendLine(
-      `[agent] ${conn.config.name}: ${agent.info.kind} agent ${agent.info.version} at ${agent.info.remotePath} (uploaded=${agent.info.uploaded})`
-    );
-    return agent;
+    const task = RemoteAgent.install(conn, context.extensionPath, EXTENSION_VERSION).then((agent) => {
+      agents.set(name, agent);
+      output.appendLine(
+        `[agent] ${name}: ${agent.info.kind} agent ${agent.info.version} at ${agent.info.remotePath} (uploaded=${agent.info.uploaded})`
+      );
+      return agent;
+    }).finally(() => {
+      agentPending.delete(name);
+    });
+    agentPending.set(name, task);
+    return task;
+  };
+  const addToWorkspace = async (uri, name, newWindow) => {
+    if (newWindow) {
+      await vscode11.commands.executeCommand("vscode.openFolder", uri, true);
+      return;
+    }
+    const count = vscode11.workspace.workspaceFolders?.length ?? 0;
+    const added = vscode11.workspace.updateWorkspaceFolders(0, count, { uri, name });
+    if (!added) {
+      await vscode11.commands.executeCommand("vscode.openFolder", uri, false);
+    }
   };
   const openFolderUri = async (hostName, remotePath, newWindow = false) => {
     const conn = await pickConnection(manager, hostName);
     await conn.connect();
     const normalized = remotePathOf(remotePath);
-    const uri = vscode7.Uri.from({ scheme: SCHEME, authority: conn.config.name, path: normalized });
+    const uri = vscode11.Uri.from({ scheme: SCHEME, authority: conn.config.name, path: normalized });
     const st = await fsProvider.stat(uri);
-    if (st.type !== vscode7.FileType.Directory) {
-      throw new Error(`${normalized} is not a directory`);
+    if (st.type !== vscode11.FileType.Directory) {
+      throw new Error(t("{0} is not a directory", normalized));
     }
     await history.record(conn.config.name, normalized);
-    if (newWindow) {
-      await vscode7.commands.executeCommand("vscode.openFolder", uri, true);
-    } else {
-      const added = vscode7.workspace.updateWorkspaceFolders(
-        0,
-        vscode7.workspace.workspaceFolders?.length ?? 0,
-        { uri, name: `${conn.config.name}:${normalized}` }
-      );
-      if (!added) {
-        await vscode7.commands.executeCommand("vscode.openFolder", uri, false);
+    treeCache.prefetchRoots([uri]);
+    await addToWorkspace(uri, `${conn.config.name}:${normalized}`, newWindow);
+    output.appendLine(`[folder:virtual] ${conn.config.name}:${normalized} (newWindow=${newWindow})`);
+  };
+  const openFolderLocal = async (hostName, remotePath, newWindow = false) => {
+    const conn = await pickConnection(manager, hostName);
+    await conn.connect();
+    const normalized = remotePathOf(remotePath);
+    let mountPoint;
+    if (sshfsEnabled()) {
+      try {
+        mountPoint = await sshfs.mount(conn.config.name, normalized);
+      } catch (err) {
+        output.appendLine(t("[sshfs] mount failed, falling back to virtual FS: {0}", err instanceof Error ? err.message : String(err)));
       }
     }
-    output.appendLine(`[folder] ${conn.config.name}:${normalized} (newWindow=${newWindow})`);
+    await history.record(conn.config.name, normalized);
+    if (mountPoint) {
+      const uri = vscode11.Uri.file(mountPoint);
+      await addToWorkspace(uri, `${conn.config.name}:${normalized} (SSHFS)`, newWindow);
+      takeover.changeDirectory(normalized);
+      output.appendLine(`[folder:sshfs] ${conn.config.name}:${normalized} -> ${mountPoint}`);
+      return mountPoint;
+    }
+    await openFolderUri(conn.config.name, normalized, newWindow);
+    return "";
   };
   const openTerminal = async (hostName, cwd) => {
     const conn = await pickConnection(manager, hostName);
     await conn.connect();
-    const startup = cwd ? `cd ${shellQuote3(cwd)}` : getStartupCommand();
-    const term = vscode7.window.createTerminal({
+    const startup = cwd ? `cd ${shellQuote5(cwd)}` : getStartupCommand();
+    const term = vscode11.window.createTerminal({
       name: `SSH: ${conn.config.name}${cwd ? " \u2014 " + cwd : ""}`,
       pty: new SshPseudoterminal(conn, startup),
-      iconPath: new vscode7.ThemeIcon("remote")
+      iconPath: new vscode11.ThemeIcon("remote")
     });
     term.show();
     output.appendLine(`[terminal] ${conn.config.name}${cwd ? " cwd=" + cwd : ""}`);
+    return term;
   };
+  const takeover = new TerminalTakeover(openTerminal);
+  context.subscriptions.push(takeover);
+  takeover.installListeners();
   const runCommand = async (hostName, command, cwd) => {
     const conn = await pickConnection(manager, hostName);
     await conn.connect();
-    const cmd = command ?? await promptLine(`Command to run on ${conn.config.name}`, "uname -a && python3 --version");
+    const cmd = command ?? await promptLine(t("Command to run on {0}", conn.config.name), "uname -a && python3 --version");
     if (!cmd) return;
     const agent = await getAgent(conn).catch(() => null);
     output.show(true);
@@ -21491,15 +22200,15 @@ function activate(context) {
     const result = agent ? await agent.exec(cmd, { cwd }) : await conn.exec(cmd, { cwd });
     output.appendLine(result.stdout.trimEnd());
     if (result.stderr) output.appendLine(result.stderr.trimEnd());
-    output.appendLine(`[exit code: ${result.code}]`);
+    output.appendLine(t("[exit code: {0}]", result.code));
   };
   const logError = (prefix, err) => {
     const msg = err instanceof Error ? err.message : String(err);
     output.appendLine(`[${prefix}] ERROR: ${msg}`);
-    void vscode7.window.showErrorMessage(`SSH Bridge: ${msg}`);
+    void vscode11.window.showErrorMessage(`${t("SSH Bridge")}: ${msg}`);
   };
   context.subscriptions.push(
-    vscode7.commands.registerCommand("sshBridge.connect", async (item) => {
+    vscode11.commands.registerCommand("sshBridge.connect", async (item) => {
       try {
         const conn = item instanceof HostItem ? item.connection : await pickConnection(manager);
         await conn.connect();
@@ -21509,38 +22218,38 @@ function activate(context) {
         logError("connect", err);
       }
     }),
-    vscode7.commands.registerCommand("sshBridge.disconnect", async (item) => {
+    vscode11.commands.registerCommand("sshBridge.disconnect", async (item) => {
       const conn = item instanceof HostItem ? item.connection : await pickConnection(manager);
       agents.get(conn.config.name)?.dispose();
       agents.delete(conn.config.name);
       await conn.dispose();
       treeProvider.refresh();
     }),
-    vscode7.commands.registerCommand("sshBridge.addHost", async () => {
+    vscode11.commands.registerCommand("sshBridge.addHost", async () => {
       try {
         const conn = await addHostFlow(manager);
         await conn.connect();
         treeProvider.refresh();
-        void vscode7.window.showInformationMessage(`SSH Bridge: added ${conn.config.name}`);
+        void vscode11.window.showInformationMessage(t("SSH Bridge: added {0}", conn.config.name));
       } catch (err) {
         logError("addHost", err);
       }
     }),
-    vscode7.commands.registerCommand("sshBridge.editHost", async (item) => {
+    vscode11.commands.registerCommand("sshBridge.editHost", async (item) => {
       try {
         const name = hostNameOf(item) ?? (await pickConnection(manager)).config.name;
         const configs = configuredConnections();
         const current = configs.find((c) => c.name === name);
-        if (!current) throw new Error(`Host '${name}' not found`);
-        const newName = await promptLine("Host display name", current.name);
+        if (!current) throw new Error(t("Host '{0}' not found", name));
+        const newName = await promptLine(t("Host display name"), current.name);
         if (!newName) return;
-        const host = await promptLine("IP address or hostname", current.host);
+        const host = await promptLine(t("IP address or hostname"), current.host);
         if (!host) return;
-        const port = Number(await promptLine("SSH port", String(current.port ?? 22)) || "22");
-        const username = await promptLine("SSH username", current.username);
+        const port = Number(await promptLine(t("SSH port"), String(current.port ?? 22)) || "22");
+        const username = await promptLine(t("SSH username"), current.username);
         if (!username) return;
-        const password = await promptLine("Password (leave empty to keep/use key)", void 0, true);
-        const privateKeyPath = await promptLine("Private key path (optional)", current.privateKeyPath || "");
+        const password = await promptLine(t("Password (leave empty to keep/use key)"), void 0, true);
+        const privateKeyPath = await promptLine(t("Private key path (optional)"), current.privateKeyPath || "");
         const updated = {
           name: newName,
           host,
@@ -21553,12 +22262,12 @@ function activate(context) {
         next.push(updated);
         await saveConnections(next);
         treeProvider.refresh();
-        void vscode7.window.showInformationMessage(`SSH Bridge: updated ${newName}`);
+        void vscode11.window.showInformationMessage(t("SSH Bridge: updated {0}", newName));
       } catch (err) {
         logError("editHost", err);
       }
     }),
-    vscode7.commands.registerCommand("sshBridge.removeHost", async (item) => {
+    vscode11.commands.registerCommand("sshBridge.removeHost", async (item) => {
       try {
         const name = hostNameOf(item) ?? (await pickConnection(manager)).config.name;
         const configs = configuredConnections();
@@ -21570,52 +22279,96 @@ function activate(context) {
         logError("removeHost", err);
       }
     }),
-    vscode7.commands.registerCommand("sshBridge.openRecentFolder", async (hostName, remotePath) => {
+    vscode11.commands.registerCommand("sshBridge.openRecentFolder", async (hostName, remotePath) => {
       try {
         const name = hostName ?? (await pickConnection(manager)).config.name;
-        const path6 = remotePath ?? history.get(name)[0];
-        if (!path6) throw new Error("No recent folder recorded");
-        await openFolderUri(name, path6);
+        const path10 = remotePath ?? history.get(name)[0];
+        if (!path10) throw new Error(t("No recent folder recorded"));
+        await openFolderLocal(name, path10);
       } catch (err) {
         logError("openRecentFolder", err);
       }
     }),
-    vscode7.commands.registerCommand("sshBridge.addFolder", async (item) => {
+    vscode11.commands.registerCommand("sshBridge.addFolder", async (item) => {
       try {
         const conn = await pickConnection(manager, hostNameOf(item));
         await conn.connect();
-        const entered = await promptLine(
-          `Remote folder path on ${conn.config.name}`,
-          history.get(conn.config.name)[0] || `/home/${conn.config.username}`
+        const entered = await pickRemoteFolder(
+          conn,
+          history.get(conn.config.name)[0] || `/home/${conn.config.username}`,
+          history.get(conn.config.name)
         );
         if (entered) {
-          await openFolderUri(conn.config.name, entered);
+          await openFolderLocal(conn.config.name, entered);
         }
       } catch (err) {
         logError("addFolder", err);
       }
     }),
-    vscode7.commands.registerCommand("sshBridge.openRemoteFolder", async () => {
+    vscode11.commands.registerCommand("sshBridge.openRemoteFolder", async () => {
       try {
-        await vscode7.commands.executeCommand("sshBridge.addFolder");
+        await vscode11.commands.executeCommand("sshBridge.addFolder");
       } catch (err) {
         logError("openRemoteFolder", err);
       }
     }),
-    vscode7.commands.registerCommand("sshBridge.openRemoteFolderNewWindow", async (item) => {
+    vscode11.commands.registerCommand("sshBridge.openVirtualFolder", async (item) => {
+      try {
+        const conn = await pickConnection(manager, hostNameOf(item));
+        await conn.connect();
+        const entered = await pickRemoteFolder(
+          conn,
+          history.get(conn.config.name)[0] || `/home/${conn.config.username}`,
+          history.get(conn.config.name)
+        );
+        if (entered) await openFolderUri(conn.config.name, entered);
+      } catch (err) {
+        logError("openVirtualFolder", err);
+      }
+    }),
+    vscode11.commands.registerCommand("sshBridge.unmountFolder", async () => {
+      try {
+        const mounts = sshfs.listMounts();
+        if (mounts.length === 0) {
+          void vscode11.window.showInformationMessage(t("No remote folders are currently mounted"));
+          return;
+        }
+        const picked = await vscode11.window.showQuickPick(
+          mounts.map((m) => ({ label: m.remotePath, description: `${m.hostName} \u2192 ${m.mountPoint}`, mount: m })),
+          { placeHolder: t("Select a remote folder to unmount"), ignoreFocusOut: true }
+        );
+        if (!picked) return;
+        await sshfs.unmount(picked.mount.mountPoint);
+        void vscode11.window.showInformationMessage(t("Unmounted {0}", picked.mount.remotePath));
+      } catch (err) {
+        logError("unmountFolder", err);
+      }
+    }),
+    vscode11.commands.registerCommand("sshBridge.takeoverTerminal", async (item) => {
+      try {
+        await takeover.takeOver(hostNameOf(item));
+      } catch (err) {
+        logError("takeoverTerminal", err);
+      }
+    }),
+    vscode11.commands.registerCommand("sshBridge.openRemoteFolderNewWindow", async (item) => {
       try {
         if (item instanceof RecentFolderItem) {
-          await openFolderUri(item.connection.config.name, item.remotePath, true);
+          await openFolderLocal(item.connection.config.name, item.remotePath, true);
         } else {
           const conn = await pickConnection(manager);
-          const entered = await promptLine("Remote folder path", history.get(conn.config.name)[0] || "/");
-          if (entered) await openFolderUri(conn.config.name, entered, true);
+          const entered = await pickRemoteFolder(
+            conn,
+            history.get(conn.config.name)[0] || "/",
+            history.get(conn.config.name)
+          );
+          if (entered) await openFolderLocal(conn.config.name, entered, true);
         }
       } catch (err) {
         logError("openRemoteFolderNewWindow", err);
       }
     }),
-    vscode7.commands.registerCommand("sshBridge.clearHistory", async (item) => {
+    vscode11.commands.registerCommand("sshBridge.clearHistory", async (item) => {
       const name = hostNameOf(item);
       if (name) {
         await history.clear(name);
@@ -21624,78 +22377,107 @@ function activate(context) {
         await history.clear(conn.config.name);
       }
     }),
-    vscode7.commands.registerCommand("sshBridge.openTerminal", async (item) => {
+    vscode11.commands.registerCommand("sshBridge.openTerminal", async (item) => {
       try {
         await openTerminal(hostNameOf(item));
       } catch (err) {
         logError("openTerminal", err);
       }
     }),
-    vscode7.commands.registerCommand("sshBridge.openTerminalHere", async (uri) => {
+    vscode11.commands.registerCommand("sshBridge.openTerminalHere", async (uri) => {
       try {
         if (!uri || uri.scheme !== SCHEME) {
-          throw new Error("Select a remote (ssh-remote://) file or folder");
+          throw new Error(t("Select a remote (ssh-remote://) file or folder"));
         }
         await openTerminal(uri.authority, uri.path);
       } catch (err) {
         logError("openTerminalHere", err);
       }
     }),
-    vscode7.commands.registerCommand("sshBridge.runCommand", async (item) => {
+    vscode11.commands.registerCommand("sshBridge.runCommand", async (item) => {
       try {
         await runCommand(hostNameOf(item));
       } catch (err) {
         logError("runCommand", err);
       }
     }),
-    vscode7.commands.registerCommand("sshBridge.runCommandHere", async (uri) => {
+    vscode11.commands.registerCommand("sshBridge.runCommandHere", async (uri) => {
       try {
         if (!uri || uri.scheme !== SCHEME) {
-          throw new Error("Select a remote (ssh-remote://) file or folder");
+          throw new Error(t("Select a remote (ssh-remote://) file or folder"));
         }
         await runCommand(uri.authority, void 0, uri.path);
       } catch (err) {
         logError("runCommandHere", err);
       }
     }),
-    vscode7.commands.registerCommand("sshBridge.probeEnvironment", async (item) => {
+    vscode11.commands.registerCommand("sshBridge.probeEnvironment", async (item) => {
       try {
         const conn = await pickConnection(manager, hostNameOf(item));
         await conn.connect();
         const agent = await getAgent(conn);
         if (!agent) {
-          throw new Error("Remote agent is disabled (sshBridge.agent.enabled = false)");
+          throw new Error(t("Remote agent is disabled (sshBridge.agent.enabled = false)"));
         }
         const probe = await agent.probe();
         output.show(true);
-        output.appendLine(`=== Remote environment: ${conn.config.name} (${agent.info.kind} agent) ===`);
+        output.appendLine(t("=== Remote environment: {0} ({1} agent) ===", conn.config.name, agent.info.kind));
         output.appendLine(`${probe.platform}/${probe.arch}  cwd=${probe.cwd}  PATH=${probe.path}`);
         for (const [tool, version] of Object.entries(probe.tools)) {
           if (version) output.appendLine(`  ${tool}: ${version}`);
         }
-        output.appendLine(`Agent installed offline at: ${agent.info.remotePath}`);
+        output.appendLine(t("Agent installed offline at: {0}", agent.info.remotePath));
       } catch (err) {
         logError("probeEnvironment", err);
       }
     }),
-    vscode7.commands.registerCommand("sshBridge.refresh", () => treeProvider.refresh()),
-    vscode7.commands.registerCommand("sshBridge.showApiDocs", () => {
-      const panel = vscode7.window.createWebviewPanel(
+    vscode11.commands.registerCommand("sshBridge.refresh", () => treeProvider.refresh()),
+    vscode11.commands.registerCommand("sshBridge.showApiDocs", () => {
+      const panel = vscode11.window.createWebviewPanel(
         "sshBridgeApiDocs",
-        "SSH Bridge API",
-        vscode7.ViewColumn.One,
+        t("SSH Bridge API"),
+        vscode11.ViewColumn.One,
         {}
       );
       panel.webview.html = apiDocsHtml();
     }),
-    vscode7.workspace.onDidChangeWorkspaceFolders((event) => {
+    vscode11.workspace.onDidChangeWorkspaceFolders((event) => {
+      const warm = [];
       for (const folder of event.added) {
         if (folder.uri.scheme === SCHEME) {
           void history.record(folder.uri.authority, folder.uri.path);
+          warm.push(folder.uri);
         }
       }
+      treeCache.prefetchRoots(warm);
     })
   );
+  treeCache.prefetchRoots(
+    (vscode11.workspace.workspaceFolders ?? []).map((f) => f.uri)
+  );
+  const autoStart = async () => {
+    const configs = vscode11.workspace.getConfiguration("sshBridge");
+    const host = configs.get("defaultHost", "") || configuredConnections()[0]?.name;
+    if (!host || !manager.has(host)) {
+      return;
+    }
+    if (configs.get("terminal.autoTakeover", true)) {
+      try {
+        await manager.get(host).connect();
+        await takeover.takeOver(host);
+      } catch (err) {
+        output.appendLine(`[takeover] ${err instanceof Error ? err.message : String(err)}`);
+      }
+    }
+    const conn = manager.get(host);
+    if (conn.isConnected) {
+      treeCache.prefetchRoots(
+        history.get(host).map((p) => vscode11.Uri.from({ scheme: SCHEME, authority: host, path: p }))
+      );
+      void getAgent(conn).catch(() => null);
+    }
+  };
+  void autoStart();
   const api = {
     version: EXTENSION_VERSION,
     scheme: SCHEME,
@@ -21732,10 +22514,10 @@ function activate(context) {
     readFile: async (target, remotePath) => {
       const conn = await resolveForApi(manager, target);
       const sftp = await conn.sftp();
-      return new Promise((resolve, reject) => {
+      return new Promise((resolve2, reject) => {
         sftp.readFile(remotePath, (err, data) => {
           if (err) reject(err);
-          else resolve(new Uint8Array(data));
+          else resolve2(new Uint8Array(data));
         });
       });
     },
@@ -21743,23 +22525,23 @@ function activate(context) {
       const conn = await resolveForApi(manager, target);
       const sftp = await conn.sftp();
       await fsProvider.ensureParentDirectory(sftp, remotePath);
-      return new Promise((resolve, reject) => {
+      return new Promise((resolve2, reject) => {
         sftp.writeFile(remotePath, Buffer.from(content), (err) => {
           if (err) reject(err);
-          else resolve();
+          else resolve2();
         });
       });
     },
     listDirectory: async (target, remotePath) => {
       const conn = await resolveForApi(manager, target);
       const sftp = await conn.sftp();
-      return new Promise((resolve, reject) => {
+      return new Promise((resolve2, reject) => {
         sftp.readdir(remotePath, (err, entries) => {
           if (err) {
             reject(err);
             return;
           }
-          resolve(
+          resolve2(
             entries.filter((e) => e.filename !== "." && e.filename !== "..").map((e) => {
               const mode = e.attrs.mode ?? 0;
               const kind = mode & 61440;
@@ -21775,10 +22557,13 @@ function activate(context) {
         });
       });
     },
-    buildUri: (target, remotePath) => vscode7.Uri.from({ scheme: SCHEME, authority: target, path: remotePathOf(remotePath) }),
+    buildUri: (target, remotePath) => vscode11.Uri.from({ scheme: SCHEME, authority: target, path: remotePathOf(remotePath) }),
     getRecentFolders: (target) => history.get(target),
     recordRecentFolder: (target, remotePath) => history.record(target, remotePath),
     openRemoteFolder: (target, remotePath) => openFolderUri(target, remotePath),
+    mountRemoteFolder: (target, remotePath) => openFolderLocal(target, remotePath),
+    unmountRemoteFolder: (mountPoint) => sshfs.unmount(mountPoint),
+    getTreeCacheStats: () => treeCache.stats(),
     getAgentInfo: async (target) => {
       const conn = await resolveForApi(manager, target);
       if (!agentEnabled()) return null;
@@ -21790,7 +22575,7 @@ function activate(context) {
       const conn = await resolveForApi(manager, target);
       await conn.connect();
       const agent = await getAgent(conn);
-      if (!agent) throw new Error("Remote agent is disabled");
+      if (!agent) throw new Error(t("Remote agent is disabled"));
       return agent.probe();
     }
   };

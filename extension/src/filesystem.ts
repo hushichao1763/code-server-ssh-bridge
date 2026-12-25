@@ -2,6 +2,7 @@ import * as path from 'node:path';
 import * as ssh2 from 'ssh2';
 import * as vscode from 'vscode';
 import { SshConnectionManager } from './connection';
+import { RemoteTreeCache } from './treeCache';
 import { SCHEME } from './types';
 
 type FileAttrs = {
@@ -103,7 +104,10 @@ export class SshFileSystemProvider implements vscode.FileSystemProvider {
   private readonly emitter = new vscode.EventEmitter<vscode.FileChangeEvent[]>();
   public readonly onDidChangeFile = this.emitter.event;
 
-  constructor(private readonly manager: SshConnectionManager) {}
+  constructor(
+    private readonly manager: SshConnectionManager,
+    private readonly cache: RemoteTreeCache,
+  ) {}
 
   private sftpFor(uri: vscode.Uri): Promise<ssh2.SFTPWrapper> {
     return this.manager.get(uri.authority).sftp();
@@ -165,12 +169,8 @@ export class SshFileSystemProvider implements vscode.FileSystemProvider {
   }
 
   async readDirectory(uri: vscode.Uri): Promise<[string, vscode.FileType][]> {
-    const sftp = await this.sftpFor(uri);
     try {
-      const entries = await this.call<ssh2.FileEntry[]>(sftp, 'readdir', uri.path);
-      return entries
-        .filter((e) => e.filename !== '.' && e.filename !== '..')
-        .map((e) => [String(e.filename), fileTypeOf(e.attrs)]);
+      return await this.cache.readDirectory(uri);
     } catch (err) {
       throw this.toError(err, uri);
     }
@@ -180,6 +180,8 @@ export class SshFileSystemProvider implements vscode.FileSystemProvider {
     const sftp = await this.sftpFor(uri);
     try {
       await ensureRemoteDirectory(sftp, uri.path);
+      this.cache.invalidate(uri);
+      this.emitter.fire([{ type: vscode.FileChangeType.Created, uri }]);
     } catch (err) {
       throw this.toError(err, uri);
     }
@@ -219,6 +221,7 @@ export class SshFileSystemProvider implements vscode.FileSystemProvider {
       }
       await ensureRemoteDirectory(sftp, path.posix.dirname(uri.path));
       await this.call(sftp, 'writeFile', uri.path, Buffer.from(content));
+      this.cache.invalidate(uri);
       this.emitter.fire([{ type: vscode.FileChangeType.Changed, uri }]);
     } catch (err) {
       if (err instanceof vscode.FileSystemError) {
@@ -237,6 +240,7 @@ export class SshFileSystemProvider implements vscode.FileSystemProvider {
         throw vscode.FileSystemError.NoPermissions(uri);
       }
       await this.removeRecursive(sftp, uri.path);
+      this.cache.invalidate(uri);
       this.emitter.fire([{ type: vscode.FileChangeType.Deleted, uri }]);
     } catch (err) {
       if (err instanceof vscode.FileSystemError) {
@@ -267,6 +271,8 @@ export class SshFileSystemProvider implements vscode.FileSystemProvider {
         }
       }
       await this.call(sftp, 'rename', oldUri.path, newUri.path);
+      this.cache.invalidate(oldUri);
+      this.cache.invalidate(newUri);
       this.emitter.fire([
         { type: vscode.FileChangeType.Deleted, uri: oldUri },
         { type: vscode.FileChangeType.Created, uri: newUri },
