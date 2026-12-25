@@ -52,18 +52,12 @@ settings["sshBridge.connections"] = [
     }
 ]
 settings["sshBridge.defaultHost"] = "local-vm"
+settings["sshBridge.language"] = "zh-cn"
 
 payload = json.dumps(settings, ensure_ascii=False, indent=2)
 encoded = base64.b64encode(payload.encode("utf-8")).decode("ascii")
 rc, out, err = run("echo " + encoded + " | base64 -d > " + SETTINGS)
 print("SETTINGS WRITE RC", rc, out, err)
-if rc != 0:
-    sys.exit(rc)
-
-locale_path = os.path.join(os.path.dirname(SETTINGS), "locale.json")
-locale_payload = base64.b64encode(b'{"locale":"zh-cn"}\n').decode("ascii")
-rc, out, err = run("echo " + locale_payload + " | base64 -d > " + locale_path)
-print("LOCALE WRITE RC", rc, out, err)
 if rc != 0:
     sys.exit(rc)
 

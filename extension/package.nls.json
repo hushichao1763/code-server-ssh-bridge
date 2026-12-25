@@ -34,6 +34,7 @@
   "config.agent.installDir": "Remote directory for the bundled agent, mirroring Remote-SSH's ~/.vscode-server layout.",
   "config.defaultShell": "Optional startup command typed into the remote interactive shell.",
   "config.defaultHost": "Host name auto-connected and taken over on startup. Empty means the first configured host.",
+  "config.language": "Extension UI language: auto follows code-server display language; zh-cn forces Chinese; en forces English.",
   "config.terminal.autoTakeover": "Automatically connect and take over the code-server terminal with a remote SSH shell on startup.",
   "config.terminal.takeoverNewTerminals": "Close newly opened local terminals and focus the remote SSH terminal.",
   "config.sshfs.enabled": "Mount remote folders via bundled offline sshfs as local file:// workspaces so all extensions (e.g. Python Environments) work.",

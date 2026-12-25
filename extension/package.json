@@ -269,6 +269,12 @@
           "default": "",
           "description": "%config.defaultHost%"
         },
+        "sshBridge.language": {
+          "type": "string",
+          "default": "auto",
+          "enum": ["auto", "zh-cn", "en"],
+          "description": "%config.language%"
+        },
         "sshBridge.terminal.autoTakeover": {
           "type": "boolean",
           "default": true,

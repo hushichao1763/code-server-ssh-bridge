@@ -34,6 +34,7 @@
   "config.agent.installDir": "远端 Agent 安装目录，对齐 Remote-SSH 的 ~/.vscode-server 布局。",
   "config.defaultShell": "远程交互终端启动时自动执行的命令。",
   "config.defaultHost": "启动时自动连接并接管的主机名称；留空则使用第一个已配置主机。",
+  "config.language": "插件界面语言：auto 跟随 code-server 显示语言，zh-cn 强制中文，en 强制英文。",
   "config.terminal.autoTakeover": "启动时自动连接默认主机，用远程 SSH 终端接管 code-server 终端。",
   "config.terminal.takeoverNewTerminals": "自动关闭新打开的本地终端并聚焦远程 SSH 终端。",
   "config.sshfs.enabled": "使用内置离线 sshfs 将远程目录挂载为本地 file:// 工作区，使 Python Environments 等扩展全部可用。",

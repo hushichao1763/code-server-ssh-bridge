@@ -45,6 +45,7 @@ code-server --install-extension hslab.codeserver-ssh-bridge-0.3.0.vsix
   }
 ],
 "sshBridge.defaultHost": "local-vm",
+"sshBridge.language": "zh-cn",
 "sshBridge.terminal.autoTakeover": true,
 "sshBridge.terminal.takeoverNewTerminals": true,
 "sshBridge.sshfs.enabled": true,
@@ -62,7 +63,8 @@ code-server --install-extension hslab.codeserver-ssh-bridge-0.3.0.vsix
 
 - 界面文案：`package.nls.json` / `package.nls.zh-cn.json`
 - 运行时消息：`l10n/bundle.l10n.zh-cn.json`
-- code-server 显示语言设为 `zh-cn`（`User/locale.json` 中 `{"locale": "zh-cn"}`，并安装 `ms-ceintl.vscode-language-pack-zh-hans`）
+- 插件运行时文案可通过 `sshBridge.language`（`auto` / `zh-cn` / `en`）独立设置，即使 code-server 界面为英文也可强制中文提示
+- 命令与设置项标题在 code-server 显示语言为 `zh-cn` 时自动切换中文（安装 `ms-ceintl.vscode-language-pack-zh-hans`，通过命令面板 `Configure Display Language` 选择）
 
 英文环境自动回退英文文案。
 

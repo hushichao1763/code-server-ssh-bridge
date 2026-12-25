@@ -17915,12 +17915,12 @@ var require_client = __commonJS({
         );
         return this;
       }
-      sftp(env3, cb) {
+      sftp(env2, cb) {
         if (!this._sock || !isWritable(this._sock))
           throw new Error("Not connected");
-        if (typeof env3 === "function") {
-          cb = env3;
-          env3 = void 0;
+        if (typeof env2 === "function") {
+          cb = env2;
+          env2 = void 0;
         }
         openChannel(this, "sftp", (err, sftp) => {
           if (err) {
@@ -17963,8 +17963,8 @@ var require_client = __commonJS({
             sftp.on("ready", onReady).on("error", onError).on("exit", onExit).on("close", onExit);
             sftp._init();
           };
-          if (typeof env3 === "object" && env3 !== null) {
-            reqEnv(sftp, env3, (err2) => {
+          if (typeof env2 === "object" && env2 !== null) {
+            reqEnv(sftp, env2, (err2) => {
               if (err2) {
                 cb(err2);
                 return;
@@ -18169,7 +18169,7 @@ var require_client = __commonJS({
       });
       chan._client._protocol.exec(chan.outgoing.id, cmd, true);
     }
-    function reqEnv(chan, env3, cb) {
+    function reqEnv(chan, env2, cb) {
       const wantReply = typeof cb === "function";
       if (chan.outgoing.state !== "open") {
         if (wantReply)
@@ -18185,10 +18185,10 @@ var require_client = __commonJS({
           cb();
         });
       }
-      const keys = Object.keys(env3 || {});
+      const keys = Object.keys(env2 || {});
       for (let i = 0; i < keys.length; ++i) {
         const key = keys[i];
-        const val = env3[key];
+        const val = env2[key];
         chan._client._protocol.env(chan.outgoing.id, key, val, wantReply);
       }
     }
@@ -21084,6 +21084,13 @@ var vscode4 = __toESM(require("vscode"));
 var bundle = {};
 var initialized = false;
 function isChinese() {
+  const setting = vscode4.workspace.getConfiguration("sshBridge").get("language", "auto");
+  if (setting === "zh-cn" || setting === "zh-hans") {
+    return true;
+  }
+  if (setting === "en") {
+    return false;
+  }
   return (vscode4.env.language || "en").toLowerCase().startsWith("zh");
 }
 function initI18n(extensionPath) {
@@ -21591,18 +21598,18 @@ printf '%s\\n' "$SSH_BRIDGE_PASSWORD"
       expectedSource,
       mountPoint
     ];
-    const env3 = { ...process.env };
+    const env2 = { ...process.env };
     let usePassword = false;
     if (cfg.password) {
       usePassword = true;
-      env3.SSH_BRIDGE_PASSWORD = cfg.password;
-      env3.SSH_ASKPASS = this.askpassPath ?? "";
-      env3.SSH_ASKPASS_REQUIRE = "force";
-      env3.DISPLAY = env3.DISPLAY || ":0";
+      env2.SSH_BRIDGE_PASSWORD = cfg.password;
+      env2.SSH_ASKPASS = this.askpassPath ?? "";
+      env2.SSH_ASKPASS_REQUIRE = "force";
+      env2.DISPLAY = env2.DISPLAY || ":0";
     }
     const stderr = [];
     const child = (0, import_node_child_process.spawn)(binary, args, {
-      env: env3,
+      env: env2,
       stdio: ["ignore", "ignore", "pipe"],
       detached: true
     });
@@ -22042,7 +22049,7 @@ async function addHostFlow(manager) {
   return manager.register(cfg);
 }
 function apiDocsHtml() {
-  const zh = vscode11.env.language.toLowerCase().startsWith("zh");
+  const zh = isChinese();
   return `<!doctype html>
 <html lang="${zh ? "zh-CN" : "en"}"><head><meta charset="utf-8"><title>${t("SSH Bridge API")}</title>
 <style>

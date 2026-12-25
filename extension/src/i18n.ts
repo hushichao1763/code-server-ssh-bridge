@@ -6,6 +6,15 @@ let bundle: Record<string, string> = {};
 let initialized = false;
 
 export function isChinese(): boolean {
+  const setting = vscode.workspace
+    .getConfiguration('sshBridge')
+    .get<string>('language', 'auto');
+  if (setting === 'zh-cn' || setting === 'zh-hans') {
+    return true;
+  }
+  if (setting === 'en') {
+    return false;
+  }
   return (vscode.env.language || 'en').toLowerCase().startsWith('zh');
 }
 

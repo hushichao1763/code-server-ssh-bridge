@@ -4,7 +4,7 @@ import { SshConnection, SshConnectionManager } from './connection';
 import { pickRemoteFolder } from './folderPicker';
 import { SshFileSystemProvider } from './filesystem';
 import { FolderHistoryStore } from './history';
-import { initI18n, t } from './i18n';
+import { initI18n, isChinese, t } from './i18n';
 import { ActionItem, HostItem, HostsTreeDataProvider, RecentFolderItem } from './hostsTree';
 import { SshfsManager } from './sshfs';
 import { SshPseudoterminal } from './terminal';
@@ -113,7 +113,7 @@ async function addHostFlow(manager: SshConnectionManager): Promise<SshConnection
 }
 
 function apiDocsHtml(): string {
-  const zh = vscode.env.language.toLowerCase().startsWith('zh');
+  const zh = isChinese();
   return `<!doctype html>
 <html lang="${zh ? 'zh-CN' : 'en'}"><head><meta charset="utf-8"><title>${t('SSH Bridge API')}</title>
 <style>
