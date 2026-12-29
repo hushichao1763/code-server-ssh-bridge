@@ -10,7 +10,7 @@ code-server 官方 FAQ 明确：Remote Extensions（SSH / Containers / WSL）为
 | --- | --- |
 | 保存 IP/端口/账号/密码或私钥 | `SSH Bridge: 添加主机...` 写入 `settings.json` 的 `sshBridge.connections` |
 | 历史打开目录、点击直接加载 | `globalState` 按主机持久化最近目录；树视图单击历史目录立即通过 SSHFS 挂载为本地 `file://` 工作区 |
-| 终端接管 | 激活时自动连接默认主机并打开远程 SSH PTY，关闭本地终端；新开本地终端自动切回远程终端 |
+| 终端接管 | 按 SSH 连接状态切换：已连接远程时自动打开远程 SSH PTY 并接管，新建终端打开新的远程终端窗口；断开后恢复本机终端；`SSH Bridge: 打开本机终端` 可显式打开本机终端 |
 | 首次连接安装 `.vscode-server` | 内置 Node/Shell Agent 经 SFTP 上传至 `~/.vscode-server/bridge/<version>/`，**目标机不联网下载** |
 | 虚拟工作区扩展兼容 | 内置离线 `sshfs` 二进制把远程目录挂载为 `file://` 本地路径，`Python Environments` / Pylance 等扩展原生可用 |
 | 远程命令行 | 交互式 SSH PTY 终端 + 远程命令执行 + Explorer 右键入口 |
@@ -19,7 +19,7 @@ code-server 官方 FAQ 明确：Remote Extensions（SSH / Containers / WSL）为
 ## 安装
 
 ```bash
-code-server --install-extension hslab.codeserver-ssh-bridge-0.3.1.vsix
+code-server --install-extension hslab.codeserver-ssh-bridge-0.3.2.vsix
 ```
 
 要求 code-server 主机为 Linux x64 且具备 `/dev/fuse`（Ubuntu 22.04 已实测）。若无 FUSE 或架构非 x64，插件自动降级到 `ssh-remote://` 虚拟文件系统。
@@ -30,7 +30,7 @@ code-server --install-extension hslab.codeserver-ssh-bridge-0.3.1.vsix
 2. 视图顶端 `+` 添加主机，`⚙` 设置按钮直接打开用户 `settings.json` 编辑全部配置；命令 `SSH Bridge: 添加主机...` 填写名称、IP、端口、用户名、密码/私钥。
 3. 主机节点右侧的「连接」按钮（中文模式）或 `Connect`（英文模式）可直接连接；垃圾桶按钮删除主机（含确认、断开连接、卸载挂载与清理历史）。
 4. 主机节点下显示历史目录，**单击直接挂载并加载**，右侧垃圾桶按钮删除该条历史目录；`添加文件夹...` 的输入框下方随输入实时列出远程目录，单击子目录进入下一层。
-5. `打开远程终端` / `在远程主机执行命令` / `探测远程环境` 使用目标服务器本地命令行与工具链。
+5. `打开远程终端` / `在远程主机执行命令` / `探测远程环境` 使用目标服务器本地命令行与工具链；远程模式下新建终端会新建远程 SSH 终端窗口，`SSH Bridge: 打开本机终端` 可显式创建 code-server 本机终端，断开远程连接后自动恢复本机终端模式。
 6. `SSH Bridge: 卸载远程文件夹` 可卸载已挂载目录；`打开远程文件夹（虚拟文件系统）` 保留 `ssh-remote://` 模式供跨插件 API 使用。
 
 ## 设置

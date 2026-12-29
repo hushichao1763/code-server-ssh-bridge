@@ -13,7 +13,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const VERSION = '0.3.1';
+const VERSION = '0.3.2';
 const watches = new Map();
 let watchSeq = 0;
 

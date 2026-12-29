@@ -2,7 +2,7 @@
   "name": "codeserver-ssh-bridge",
   "displayName": "%extension.displayName%",
   "description": "%extension.description%",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "publisher": "hslab",
   "license": "MIT",
   "engines": {
@@ -94,6 +94,11 @@
       {
         "command": "sshBridge.takeoverTerminal",
         "title": "%command.takeoverTerminal%",
+        "category": "%category%"
+      },
+      {
+        "command": "sshBridge.openLocalTerminal",
+        "title": "%command.openLocalTerminal%",
         "category": "%category%"
       },
       {
@@ -364,7 +369,7 @@
   "scripts": {
     "compile": "node build.mjs",
     "watch": "node build.mjs --watch",
-    "package": "node build.mjs && vsce package --no-dependencies --allow-missing-repository --out ../dist/hslab.codeserver-ssh-bridge-0.3.1.vsix"
+    "package": "node build.mjs && vsce package --no-dependencies --allow-missing-repository --out ../dist/hslab.codeserver-ssh-bridge-0.3.2.vsix"
   },
   "dependencies": {
     "ssh2": "^1.16.0"

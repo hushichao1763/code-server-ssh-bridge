@@ -334,6 +334,17 @@ export class SshConnectionManager implements vscode.Disposable {
     return conn;
   }
 
+  /** Disconnect and drop a host from the manager without waiting for config reload. */
+  async remove(name: string): Promise<void> {
+    const conn = this.connections.get(name);
+    if (!conn) {
+      return;
+    }
+    this.connections.delete(name);
+    await conn.dispose();
+    this.changeEmitter.fire();
+  }
+
   /** Parse a shorthand like user@host:port or return a provided config object. */
   static resolveConfig(input: string | SshConnectionConfig): SshConnectionConfig {
     if (typeof input !== 'string') {

@@ -301,7 +301,7 @@ export function activate(context: vscode.ExtensionContext): SshBridgeApi {
     return term;
   };
 
-  const takeover = new TerminalTakeover(openTerminal);
+  const takeover = new TerminalTakeover(openTerminal, manager);
   context.subscriptions.push(takeover);
   takeover.installListeners();
 
@@ -411,6 +411,7 @@ export function activate(context: vscode.ExtensionContext): SshBridgeApi {
         if (confirm !== t('Remove')) return;
         agents.get(name)?.dispose();
         agents.delete(name);
+        await manager.remove(name);
         for (const mount of sshfs.listMounts().filter((m) => m.hostName === name)) {
           await sshfs.unmount(mount.mountPoint).catch((err: unknown) => {
             output.appendLine(`[removeHost] unmount ${mount.mountPoint}: ${err instanceof Error ? err.message : String(err)}`);
@@ -526,6 +527,20 @@ export function activate(context: vscode.ExtensionContext): SshBridgeApi {
         await takeover.takeOver(hostNameOf(item));
       } catch (err) {
         logError('takeoverTerminal', err);
+      }
+    }),
+
+    vscode.commands.registerCommand('sshBridge.openLocalTerminal', async () => {
+      try {
+        takeover.allowLocalTerminal();
+        const commands = await vscode.commands.getCommands(true);
+        await vscode.commands.executeCommand(
+          commands.includes('workbench.action.terminal.newLocal')
+            ? 'workbench.action.terminal.newLocal'
+            : 'workbench.action.terminal.new',
+        );
+      } catch (err) {
+        logError('openLocalTerminal', err);
       }
     }),
 

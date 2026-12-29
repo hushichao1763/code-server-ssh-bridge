@@ -20171,7 +20171,7 @@ var vscode = __toESM(require("vscode"));
 
 // src/types.ts
 var SCHEME = "ssh-remote";
-var EXTENSION_VERSION = "0.3.1";
+var EXTENSION_VERSION = "0.3.2";
 
 // src/filesystem.ts
 function fileTypeOf(attrs) {
@@ -21037,6 +21037,16 @@ var SshConnectionManager = class {
     this.changeEmitter.fire();
     return conn;
   }
+  /** Disconnect and drop a host from the manager without waiting for config reload. */
+  async remove(name) {
+    const conn = this.connections.get(name);
+    if (!conn) {
+      return;
+    }
+    this.connections.delete(name);
+    await conn.dispose();
+    this.changeEmitter.fire();
+  }
   /** Parse a shorthand like user@host:port or return a provided config object. */
   static resolveConfig(input) {
     if (typeof input !== "string") {
@@ -21720,45 +21730,132 @@ function shellQuote4(value) {
   return "'" + value.replace(/'/g, "'\\''") + "'";
 }
 var TerminalTakeover = class {
-  constructor(openRemoteTerminal) {
+  constructor(openRemoteTerminal, manager) {
     this.openRemoteTerminal = openRemoteTerminal;
+    this.manager = manager;
   }
-  remoteTerminal;
+  primaryRemote;
+  remoteTerminals = /* @__PURE__ */ new Set();
   disposables = [];
   hostName;
+  hadConnection = false;
+  takeoverPending;
+  allowNextLocal = false;
+  allowLocalTimer;
   get autoEnabled() {
     return vscode9.workspace.getConfiguration("sshBridge").get("terminal.autoTakeover", true);
   }
   get takeoverNew() {
     return vscode9.workspace.getConfiguration("sshBridge").get("terminal.takeoverNewTerminals", true);
   }
+  get preferredHost() {
+    const configs = vscode9.workspace.getConfiguration("sshBridge");
+    return configs.get("defaultHost", "") || configs.get("connections", [])[0]?.name;
+  }
+  /** Active SSH connection: preferred default host first, then any connected host. */
+  get activeConnection() {
+    const preferred = this.preferredHost;
+    if (preferred && this.manager.has(preferred)) {
+      const conn = this.manager.get(preferred);
+      if (conn.isConnected) {
+        return conn;
+      }
+    }
+    return this.manager.list().find((conn) => conn.isConnected);
+  }
+  get isRemoteMode() {
+    return this.activeConnection !== void 0;
+  }
   isBridgeTerminal(term) {
-    return term === this.remoteTerminal || term.name.startsWith("SSH: ");
+    return this.remoteTerminals.has(term) || term.name.startsWith("SSH: ");
+  }
+  trackRemote(term) {
+    this.remoteTerminals.add(term);
+    this.primaryRemote = term;
   }
   installListeners() {
     this.disposables.push(
+      this.manager.onDidChangeConnections(() => {
+        const conn = this.activeConnection;
+        if (!conn) {
+          this.hadConnection = false;
+          this.hostName = void 0;
+          return;
+        }
+        const becameConnected = !this.hadConnection;
+        this.hadConnection = true;
+        if (becameConnected && this.autoEnabled && !this.primaryRemote && !this.takeoverPending) {
+          void this.takeOver(conn.config.name).catch(() => void 0);
+        }
+      }),
       vscode9.window.onDidOpenTerminal((term) => {
-        if (!this.autoEnabled || !this.takeoverNew || this.isBridgeTerminal(term)) {
+        if (!this.takeoverNew || this.isBridgeTerminal(term)) {
+          return;
+        }
+        if (this.allowNextLocal) {
+          this.allowNextLocal = false;
+          if (this.allowLocalTimer) {
+            clearTimeout(this.allowLocalTimer);
+            this.allowLocalTimer = void 0;
+          }
+          return;
+        }
+        const conn = this.activeConnection;
+        if (!conn) {
           return;
         }
         setTimeout(() => {
           if (!term.exitStatus) {
             term.dispose();
           }
-          this.remoteTerminal?.show();
+          void this.openRemoteTerminal(conn.config.name).then((remote) => {
+            this.trackRemote(remote);
+            remote.show();
+          }).catch(() => {
+            this.primaryRemote?.show();
+          });
         }, 40);
       }),
       vscode9.window.onDidCloseTerminal((term) => {
-        if (term === this.remoteTerminal) {
-          this.remoteTerminal = void 0;
+        this.remoteTerminals.delete(term);
+        if (term === this.primaryRemote) {
+          this.primaryRemote = void 0;
         }
       })
     );
   }
+  /** Bypass the remote-mode redirection for the next explicitly opened local terminal. */
+  allowLocalTerminal() {
+    this.allowNextLocal = true;
+    if (this.allowLocalTimer) {
+      clearTimeout(this.allowLocalTimer);
+    }
+    this.allowLocalTimer = setTimeout(() => {
+      this.allowNextLocal = false;
+      this.allowLocalTimer = void 0;
+    }, 3e3);
+  }
   async takeOver(host, cwd) {
-    const term = await this.openRemoteTerminal(host, cwd);
-    this.remoteTerminal = term;
-    this.hostName = host;
+    if (this.takeoverPending) {
+      return this.takeoverPending;
+    }
+    const task = this.doTakeOver(host, cwd).finally(() => {
+      this.takeoverPending = void 0;
+    });
+    this.takeoverPending = task;
+    return task;
+  }
+  async doTakeOver(host, cwd) {
+    const conn = this.activeConnection;
+    const targetHost = host ?? conn?.config.name ?? this.preferredHost;
+    let term = this.primaryRemote;
+    if (!term || term.exitStatus !== void 0) {
+      term = await this.openRemoteTerminal(targetHost, cwd);
+      this.trackRemote(term);
+    } else if (cwd) {
+      term.sendText(`cd ${shellQuote4(cwd)}`, true);
+    }
+    this.hostName = targetHost;
     for (const existing of vscode9.window.terminals) {
       if (existing !== term && !this.isBridgeTerminal(existing)) {
         existing.dispose();
@@ -21768,20 +21865,27 @@ var TerminalTakeover = class {
     return term;
   }
   changeDirectory(cwd) {
-    if (this.remoteTerminal && this.remoteTerminal.exitStatus === void 0) {
-      this.remoteTerminal.sendText(`cd ${shellQuote4(cwd)}`, true);
+    for (const term of this.remoteTerminals) {
+      if (term.exitStatus === void 0) {
+        term.sendText(`cd ${shellQuote4(cwd)}`, true);
+      }
     }
   }
   get currentHost() {
     return this.hostName;
   }
   get isActive() {
-    return this.remoteTerminal !== void 0 && this.remoteTerminal.exitStatus === void 0;
+    return this.primaryRemote !== void 0 && this.primaryRemote.exitStatus === void 0;
   }
   dispose() {
+    if (this.allowLocalTimer) {
+      clearTimeout(this.allowLocalTimer);
+    }
     for (const sub of this.disposables) {
       sub.dispose();
     }
+    this.remoteTerminals.clear();
+    this.primaryRemote = void 0;
   }
 };
 
@@ -22205,7 +22309,7 @@ function activate(context) {
     output.appendLine(`[terminal] ${conn.config.name}${cwd ? " cwd=" + cwd : ""}`);
     return term;
   };
-  const takeover = new TerminalTakeover(openTerminal);
+  const takeover = new TerminalTakeover(openTerminal, manager);
   context.subscriptions.push(takeover);
   takeover.installListeners();
   const runCommand = async (hostName, command, cwd) => {
@@ -22301,6 +22405,7 @@ function activate(context) {
         if (confirm !== t("Remove")) return;
         agents.get(name)?.dispose();
         agents.delete(name);
+        await manager.remove(name);
         for (const mount of sshfs.listMounts().filter((m) => m.hostName === name)) {
           await sshfs.unmount(mount.mountPoint).catch((err) => {
             output.appendLine(`[removeHost] unmount ${mount.mountPoint}: ${err instanceof Error ? err.message : String(err)}`);
@@ -22409,6 +22514,17 @@ function activate(context) {
         await takeover.takeOver(hostNameOf(item));
       } catch (err) {
         logError("takeoverTerminal", err);
+      }
+    }),
+    vscode11.commands.registerCommand("sshBridge.openLocalTerminal", async () => {
+      try {
+        takeover.allowLocalTerminal();
+        const commands2 = await vscode11.commands.getCommands(true);
+        await vscode11.commands.executeCommand(
+          commands2.includes("workbench.action.terminal.newLocal") ? "workbench.action.terminal.newLocal" : "workbench.action.terminal.new"
+        );
+      } catch (err) {
+        logError("openLocalTerminal", err);
       }
     }),
     vscode11.commands.registerCommand("sshBridge.openRemoteFolderNewWindow", async (item) => {

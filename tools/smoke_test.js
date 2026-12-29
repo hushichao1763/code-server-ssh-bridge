@@ -1,5 +1,5 @@
 /**
- * Runtime smoke test for Code-Server SSH Bridge v0.3.1 on the code-server host.
+ * Runtime smoke test for Code-Server SSH Bridge v0.3.2 on the code-server host.
  * Injects a `vscode` API stub, activates the installed extension, and verifies:
  * offline agent, terminal auto-takeover, offline SSHFS file:// workspace,
  * live QuickPick folder browser, tree cache prewarming, Chinese localization,
@@ -11,7 +11,7 @@ const path = require('node:path');
 const os = require('node:os');
 const cp = require('node:child_process');
 
-const VERSION = '0.3.1';
+const VERSION = '0.3.2';
 const settingsPath = path.join(os.homedir(), '.local/share/code-server/User/settings.json');
 const settings = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
 fs.rmSync(path.join(os.homedir(), '.vscode-server/bridge', VERSION), { recursive: true, force: true });
@@ -135,8 +135,13 @@ const vscodeStub = {
   },
   commands: {
     registerCommand(id, fn) { registeredCommands.push(id); commandHandlers[id] = fn; return new Disposable(() => {}); },
-    async executeCommand(id, ...args) { executedCommands.push([id, args]); },
-    async getCommands() { return ['workbench.action.openSettingsJson']; },
+    async executeCommand(id, ...args) {
+      executedCommands.push([id, args]);
+      if (id === 'workbench.action.terminal.newLocal' || id === 'workbench.action.terminal.new') {
+        return makeTerminal({ name: 'explicit-local' });
+      }
+    },
+    async getCommands() { return ['workbench.action.openSettingsJson', 'workbench.action.terminal.newLocal']; },
   },
   extensions: { getExtension: () => null },
 };
@@ -221,6 +226,22 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   assert(termBuffer.includes('SSB_PTY_OK'), 'interactive PTY executes remote command');
   pty.setDimensions({ columns: 120, rows: 40 });
   pty.close();
+
+  console.log('=== connection-state-driven terminal mode ===');
+  assert(registeredCommands.includes('sshBridge.openLocalTerminal'), 'explicit local terminal command registered');
+  assert(nlsPkg['command.openLocalTerminal'] === '打开本机终端', 'Chinese local terminal command title');
+  const remoteCountBefore = terminals.filter((t) => t.name.startsWith('SSH: ')).length;
+  const autoRedirected = makeTerminal({ name: 'new-local-1' });
+  await sleep(250);
+  const remoteTerms = terminals.filter((t) => t.name.startsWith('SSH: '));
+  assert(autoRedirected.disposed === true, 'new local terminal disposed in remote mode');
+  assert(remoteTerms.length === remoteCountBefore + 1, 'new remote terminal window opened instead of refocusing old one');
+  assert(remoteTerms[remoteTerms.length - 1].shown === true, 'new remote terminal focused');
+  await commandHandlers['sshBridge.openLocalTerminal']();
+  await sleep(250);
+  const explicitLocal = terminals.find((t) => t.name === 'explicit-local');
+  assert(!!explicitLocal && explicitLocal.disposed === false, 'explicit local terminal bypasses remote redirection');
+  assert(executedCommands.some(([id]) => id === 'workbench.action.terminal.newLocal'), 'openLocalTerminal invokes native local terminal command');
 
   console.log('=== offline remote agent ===');
   const conn = await api.connect('local-vm');
@@ -336,12 +357,18 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   settings['sshBridge.connections'] = originalConnections;
   fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2));
 
-  console.log('=== cleanup ===');
+  console.log('=== local mode after disconnect & cleanup ===');
   await p.delete(api.buildUri('local-vm', '/tmp/ssb-smoke'), { recursive: true });
   fs.rmSync(zhDir, { recursive: true, force: true });
   await api.disconnect('local-vm');
   assert(api.listConnections()[0].connected === false, 'disconnect');
-  console.log('\nALL V0.3.1 SMOKE TESTS PASSED');
+  await sleep(100);
+  const remoteCountAtDisconnect = terminals.filter((t) => t.name.startsWith('SSH: ')).length;
+  const localAfterDisconnect = makeTerminal({ name: 'local-after-disconnect' });
+  await sleep(250);
+  assert(localAfterDisconnect.disposed === false, 'local terminal untouched when SSH disconnected');
+  assert(terminals.filter((t) => t.name.startsWith('SSH: ')).length === remoteCountAtDisconnect, 'no new remote terminal when disconnected');
+  console.log('\nALL V0.3.2 SMOKE TESTS PASSED');
   process.exit(0);
 })().catch((err) => {
   console.error('SMOKE TEST FAILED:', err);
